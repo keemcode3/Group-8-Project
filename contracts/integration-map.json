@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "bindings": [],
+  "note": "No application code exists. Add operationId, backendFiles, frontendFiles and fixtures entries as implementations arrive. Each fixture has side (request or response), value, and response status when applicable. Paths are repository-relative."
+}

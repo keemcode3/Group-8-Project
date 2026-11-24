@@ -1,0 +1,2657 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RetroBites proposed API contract",
+    "version": "0.1.0",
+    "description": "All operations are proposed from approved ordering requirements. No application implementation exists. Paths, fields, authentication and status values require team review before implementation. Money uses integer minor units; currency, tax/fee policies, allowed transitions, delivery limits, notifications and cancellation/refund rules remain owner decisions."
+  },
+  "paths": {
+    "/api/menu": {
+      "get": {
+        "operationId": "menu_list",
+        "summary": "Retrieve menu items and authoritative display prices",
+        "description": "Retrieve menu items and authoritative display prices. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "menu"
+        ],
+        "security": [],
+        "x-authentication": "Public proposed endpoint",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Menu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/menu/items/{itemId}/availability": {
+      "get": {
+        "operationId": "menu_availability",
+        "summary": "Check current item availability",
+        "description": "Check current item availability. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "menu"
+        ],
+        "security": [],
+        "x-authentication": "Public proposed endpoint",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/carts": {
+      "post": {
+        "operationId": "cart_create",
+        "summary": "Create an anonymous cart and return its proposed access credential",
+        "description": "Create an anonymous cart and return its proposed access credential. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "cart"
+        ],
+        "security": [],
+        "x-authentication": "Public proposed endpoint",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "201": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carts/{cartId}": {
+      "get": {
+        "operationId": "cart_get",
+        "summary": "Retrieve the current cart",
+        "description": "Retrieve the current cart. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "cart"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/carts/{cartId}/items": {
+      "post": {
+        "operationId": "cart_add",
+        "summary": "Add an approved menu item and selected options",
+        "description": "Add an approved menu item and selected options. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "cart"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carts/{cartId}/items/{itemId}": {
+      "patch": {
+        "operationId": "cart_update",
+        "summary": "Update a cart item quantity",
+        "description": "Update a cart item quantity. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "cart"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuantityUpdate"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cart_remove",
+        "summary": "Remove a cart item",
+        "description": "Remove a cart item. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "cart"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/pricing/quote": {
+      "post": {
+        "operationId": "pricing_quote",
+        "summary": "Calculate a provisional server-authoritative order total",
+        "description": "Calculate a provisional server-authoritative order total. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "pricing"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/validate": {
+      "post": {
+        "operationId": "order_validate",
+        "summary": "Validate a proposed order without placing or charging it",
+        "description": "Validate a proposed order without placing or charging it. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "order"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Validation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/fulfillment/validate": {
+      "post": {
+        "operationId": "fulfillment_validate",
+        "summary": "Validate pickup or delivery details and applicable fee",
+        "description": "Validate pickup or delivery details and applicable fee. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "fulfillment"
+        ],
+        "security": [],
+        "x-authentication": "Public proposed endpoint",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FulfillmentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fulfillment"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/checkout": {
+      "post": {
+        "operationId": "checkout_create",
+        "summary": "Revalidate and price an order and initiate a provider payment session",
+        "description": "Revalidate and price an order and initiate a provider payment session. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "checkout"
+        ],
+        "security": [
+          {
+            "cartAccess": []
+          }
+        ],
+        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "201": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque client-generated key; backend must atomically prevent duplicate orders and charges"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{orderId}/payment": {
+      "get": {
+        "operationId": "payment_get",
+        "summary": "Retrieve payment status without processing a new charge",
+        "description": "Retrieve payment status without processing a new charge. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "payment"
+        ],
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/payments/webhook": {
+      "post": {
+        "operationId": "payment_webhook",
+        "summary": "Receive and verify a payment provider notification",
+        "description": "Receive and verify a payment provider notification. Proposed design only; no route, business logic, database adapter or frontend consumer exists. The body is a normalized proposal, not a real provider payload. Provider choice, raw-body signature verification, replay protection and mapping are unresolved.",
+        "tags": [
+          "payment"
+        ],
+        "security": [
+          {
+            "providerSignature": []
+          }
+        ],
+        "x-authentication": "Proposed provider authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acknowledgement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Webhook"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{orderId}/confirmation": {
+      "get": {
+        "operationId": "order_confirmation",
+        "summary": "Retrieve saved order details reflecting actual acceptance and payment state",
+        "description": "Retrieve saved order details reflecting actual acceptance and payment state. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "order"
+        ],
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/tracking": {
+      "get": {
+        "operationId": "order_tracking",
+        "summary": "Retrieve order fulfillment progress",
+        "description": "Retrieve order fulfillment progress. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "order"
+        ],
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tracking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/cancel": {
+      "post": {
+        "operationId": "order_cancel",
+        "summary": "Request cancellation subject to approved business and refund rules",
+        "description": "Request cancellation subject to approved business and refund rules. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "order"
+        ],
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancellation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff/orders": {
+      "get": {
+        "operationId": "staff_orders",
+        "summary": "Retrieve staff-authorized orders with pagination",
+        "description": "Retrieve staff-authorized orders with pagination. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "staff"
+        ],
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "x-authentication": "Proposed staff authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Orders"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    "/api/staff/orders/{orderId}/status": {
+      "patch": {
+        "operationId": "staff_status",
+        "summary": "Update order status with transition and concurrency validation",
+        "description": "Update order status with transition and concurrency validation. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "tags": [
+          "staff"
+        ],
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "x-authentication": "Proposed staff authentication; mechanism and authorization policy require affected-developer agreement",
+        "x-implementation-status": "proposed",
+        "x-dependencies": {
+          "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
+          "backend": "Implement and test this route and its business rules; no provider exists",
+          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+        },
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State, availability or duplicate-operation conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; no sensitive details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller lacks permission or resource ownership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Opaque resource identifier; authorization must verify ownership"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUpdate"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "MenuItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "Menu": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Availability": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "itemId",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "CartItemInput": {
+        "type": "object",
+        "properties": {
+          "menuItemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "optionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "menuItemId",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "CartItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "menuItemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "optionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "menuItemId",
+          "quantity",
+          "optionIds"
+        ],
+        "additionalProperties": false
+      },
+      "Cart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItem"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "CartCreated": {
+        "type": "object",
+        "properties": {
+          "cart": {
+            "$ref": "#/components/schemas/Cart"
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "cart",
+          "accessToken"
+        ],
+        "additionalProperties": false
+      },
+      "QuantityUpdate": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "line1": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line2": {
+            "type": "string",
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "postalCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "line1",
+          "city",
+          "region",
+          "postalCode",
+          "country"
+        ],
+        "additionalProperties": false
+      },
+      "Pickup": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "pickup"
+            ]
+          },
+          "requestedTime": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "delivery"
+            ]
+          },
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "requestedTime": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "Fulfillment": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Pickup"
+          },
+          {
+            "$ref": "#/components/schemas/Delivery"
+          }
+        ]
+      },
+      "OrderInput": {
+        "type": "object",
+        "properties": {
+          "cartId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cartRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          }
+        },
+        "required": [
+          "cartId",
+          "cartRevision",
+          "fulfillment"
+        ],
+        "additionalProperties": false
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "deliveryFee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discount",
+          "tax",
+          "deliveryFee",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "cartRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "totals",
+          "cartRevision",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "Validation": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "required": [
+          "valid",
+          "issues"
+        ],
+        "additionalProperties": false
+      },
+      "CheckoutInput": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OrderInput"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "phone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "order",
+          "customer"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "failed",
+          "refunded"
+        ]
+      },
+      "OrderState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "confirmed",
+          "preparing",
+          "ready_for_pickup",
+          "out_for_delivery",
+          "completed",
+          "cancelled"
+        ]
+      },
+      "CheckoutResult": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "payment": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/PaymentState"
+              },
+              "sessionReference": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "orderId",
+          "accessToken",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItem"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/Fulfillment"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderState"
+          },
+          "paymentStatus": {
+            "$ref": "#/components/schemas/PaymentState"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "totals",
+          "fulfillment",
+          "status",
+          "paymentStatus"
+        ],
+        "additionalProperties": false
+      },
+      "Tracking": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderState"
+          },
+          "updatedAt": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "orderId",
+          "status",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Cancellation": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "StatusUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/OrderState"
+          },
+          "expectedStatus": {
+            "$ref": "#/components/schemas/OrderState"
+          }
+        },
+        "required": [
+          "status",
+          "expectedStatus"
+        ],
+        "additionalProperties": false
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentState"
+          }
+        },
+        "required": [
+          "orderId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paymentReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentState"
+          }
+        },
+        "required": [
+          "eventId",
+          "paymentReference",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Acknowledgement": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "additionalProperties": false
+      },
+      "FulfillmentResult": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "required": [
+          "valid",
+          "fee",
+          "issues"
+        ],
+        "additionalProperties": false
+      },
+      "Orders": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "orders"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "cartAccess": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Cart-Token",
+        "description": "Proposed opaque cart capability; not implemented"
+      },
+      "orderAccess": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Order-Token",
+        "description": "Proposed opaque order capability; not implemented"
+      },
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Proposed staff credential; role/ownership enforcement not implemented"
+      },
+      "providerSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Provider-Signature",
+        "description": "Placeholder header; actual provider contract not selected"
+      }
+    }
+  }
+}

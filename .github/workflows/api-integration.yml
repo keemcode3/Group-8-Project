@@ -1,0 +1,84 @@
+name: API integration review
+
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+# No PR comments, branches, commits or application credentials are written.
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code without retaining credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Install validation tooling
+        run: python -m pip install -r tools/integration/requirements.txt
+      - name: Validate OpenAPI specification
+        id: openapi
+        continue-on-error: true
+        run: python -m openapi_spec_validator contracts/openapi.json
+      - name: Run toolkit and mocked HTTP contract tests
+        id: tests
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests/integration_agent -v 2>&1 | tee test-results.txt
+      - name: Review changed files, contracts and source bindings
+        id: review
+        continue-on-error: true
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          base="${PR_BASE:-${PUSH_BASE:-}}"
+          if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then
+            python tools/integration/check.py --base "$base"
+          else
+            python tools/integration/check.py
+          fi
+      - name: Record actual test and validation outcomes
+        if: always()
+        env:
+          OPENAPI_OUTCOME: ${{ steps.openapi.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        run: |
+          python -c "import os; from pathlib import Path; text='\n## CI step outcomes\n\n'+ '\n'.join(k+': '+os.environ[k] for k in ['OPENAPI_OUTCOME','TEST_OUTCOME','REVIEW_OUTCOME'])+'\n'; p=Path(os.environ['GITHUB_STEP_SUMMARY']); p.open('a').write(text)"
+      - name: Upload integration report and test log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-integration-report
+          path: |
+            integration-report.json
+            integration-report.md
+            test-results.txt
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Enforce validation results
+        if: always()
+        env:
+          OPENAPI_OUTCOME: ${{ steps.openapi.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        run: |
+          python -c "import os,sys; sys.exit(0 if all(os.environ[k]=='success' for k in ['OPENAPI_OUTCOME','TEST_OUTCOME','REVIEW_OUTCOME']) else 1)"

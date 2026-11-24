@@ -1,0 +1,6 @@
+# Integration tooling output only; application ignore rules remain team-owned.
+__pycache__/
+.venv/
+integration-report.json
+integration-report.md
+test-results.txt
