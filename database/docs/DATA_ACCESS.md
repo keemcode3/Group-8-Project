@@ -102,3 +102,18 @@ indexes where PostgreSQL does not automatically create one. Avoid hard-deleting
 orders, payments, or history. Account erasure/retention and guest-session expiry
 need an approved privacy policy; anonymize contact snapshots deliberately if
 required rather than cascading order deletion.
+
+## Remediation migration and adapter requirements
+
+Migration `004_backend_integration_remediation.sql` adds public identity mapping
+for users and guests, separate cart/order credential-digest tables, durable order
+versions, owner-scoped idempotency indexes, complete customization/item snapshots,
+and durable payment attempt/event identifiers. Credential lookup must require an
+unexpired, non-revoked digest and match the resource owner. Order updates must
+increment `order_version` with an expected-version predicate; a zero-row update
+maps to a stale-write conflict. Idempotency lookup must scope a key to exactly one
+registered user or guest session and compare the stored request fingerprint.
+
+The branch still exposes only menu/cart repository protocols. Order, payment,
+credential, and checkout repository methods remain backend-owned interfaces; no
+adapter code was invented for them.

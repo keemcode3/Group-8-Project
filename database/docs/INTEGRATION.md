@@ -158,6 +158,25 @@ The local database is reported by the user to exist, but its server version and
 schema state are not evidenced from this terminal. No payment provider or customer
 data was used.
 
+## Backend remediation review
+
+The remote backend reference remains `b4dee48`; no database change-request file
+or finalized transition matrix is present in the remote branch or local working
+tree. Migration `004_backend_integration_remediation.sql` implements only
+structurally unambiguous requirements: public identity mapping, credential digest
+storage, durable order versions, owner-scoped idempotency, complete snapshots,
+and payment attempt/event metadata.
+
+The migration intentionally does not encode an order transition graph. The
+contract lists status names but does not define allowed edges. Backend must supply
+the approved state machine before a transition table, trigger, or database check
+can be added. The sample order follows `pending → confirmed → preparing →
+ready_for_pickup → completed`.
+
+Credential rows have expiry and revocation fields. Backend must define issue,
+rotation, revocation, and guest-to-account conversion behavior; the database
+enforces owner shape and digest uniqueness but cannot infer lifecycle events.
+
 ## Phase 3 verification record
 
 - Reviewed PostgreSQL compatibility for identity columns, `timestamptz`, partial
@@ -174,3 +193,24 @@ data was used.
 - No adapter code was added: the remote backend exposes only menu/cart protocols,
   and its cart creation interface lacks owner context. Implementing order/payment
   methods would guess backend responsibilities.
+
+## Remediation execution in pgAdmin
+
+The server listener is reachable on `localhost:5432`, but terminal `psql` could
+not complete authentication in this environment. In pgAdmin, connect to the
+local server and select database `retrobites`, then run the following files in
+order. On an existing Phase 3 database, run only 004 and 900:
+
+```text
+database/sql/001_create_schema.sql
+database/sql/002_seed_reference_data.sql
+database/sql/003_seed_sample_data.sql
+database/sql/004_backend_integration_remediation.sql
+database/sql/900_test_queries.sql
+```
+
+Run each file as a separate Query Tool execution with the transaction output
+visible. Before applying 004 to an existing database, verify that 001–003 have
+already completed. The migration is versioned and is not intended to be run
+twice. Confirm the test notices include duplicate idempotency rejection, no-owner
+rejection, and two-owner rejection; confirm the rollback probe returns zero.
