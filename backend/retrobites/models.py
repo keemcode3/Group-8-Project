@@ -102,6 +102,7 @@ class Cart:
     owner: OwnerRef
     items: tuple[CartItem, ...] = ()
     revision: int = 0
+    checked_out: bool = False
 
     def with_items(self, items: tuple[CartItem, ...]) -> "Cart":
         return replace(self, items=items, revision=self.revision + 1)

@@ -45,7 +45,7 @@ class OrderProcessingUnitTests(unittest.TestCase):
         self.owner = OwnerRef(OwnerKind.GUEST, "guest-1")
         self.menu = menu()
         self.carts_repo = InMemoryCartRepository()
-        self.orders_repo = InMemoryOrderRepository()
+        self.orders_repo = InMemoryOrderRepository(self.carts_repo, self.menu)
         self.payments = MockPaymentGateway()
         self.carts = CartService(self.carts_repo, self.menu)
         self.cart, self.cart_token = self.carts.create(self.owner)
@@ -85,6 +85,109 @@ class OrderProcessingUnitTests(unittest.TestCase):
         from backend.retrobites.errors import Conflict
         with self.assertRaises(Conflict):
             self.checkout.checkout(changed, "same-key", self.cart_token, self.owner)
+
+    def test_consumed_cart_rejects_other_keys_and_mutations(self):
+        from backend.retrobites.errors import Conflict
+        self.checkout.checkout(checkout_payload(self.cart), "first", self.cart_token, self.owner)
+        consumed = self.carts_repo.get_by_public_id(self.cart.id)
+        self.assertTrue(consumed.checked_out)
+        self.assertEqual(consumed.revision, self.cart.revision + 1)
+        for revision in (self.cart.revision, consumed.revision):
+            payload = checkout_payload(self.cart)
+            payload["order"]["cartRevision"] = revision
+            with self.assertRaises(Conflict):
+                self.checkout.checkout(payload, "different", self.cart_token, self.owner)
+        with self.assertRaises(Conflict):
+            self.carts.add_item(self.cart.id, self.cart_token, self.owner,
+                                {"menuItemId": "burger", "quantity": 1})
+        self.assertEqual(len(self.orders_repo.list_for_owner(self.owner)), 1)
+        self.assertEqual(self.payments.calls, 1)
+
+    def test_replay_survives_menu_change(self):
+        payload = checkout_payload(self.cart)
+        first = self.checkout.checkout(payload, "replay", self.cart_token, self.owner)
+        self.menu._items.clear()
+        second = self.checkout.checkout(payload, "replay", self.cart_token, self.owner)
+        self.assertEqual(first, second)
+        self.assertEqual(self.payments.calls, 1)
+
+    def test_parallel_different_keys_create_one_order(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from backend.retrobites.errors import Conflict
+        barrier = Barrier(2)
+        def run(key):
+            barrier.wait(timeout=5)
+            try:
+                return self.checkout.checkout(checkout_payload(self.cart), key, self.cart_token, self.owner)[0]
+            except Conflict:
+                return None
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(run, ["a", "b"]))
+        self.assertEqual(sum(result is not None for result in results), 1)
+        self.assertEqual(len(self.orders_repo.list_for_owner(self.owner)), 1)
+        self.assertEqual(self.payments.calls, 1)
+
+    def test_parallel_identical_requests_return_one_order_and_payment(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        barrier = Barrier(2)
+        initiate = self.payments.initiate
+        def synchronized(order, key):
+            barrier.wait(timeout=5)
+            return initiate(order, key)
+        self.payments.initiate = synchronized
+        def run(_):
+            return self.checkout.checkout(checkout_payload(self.cart), "same", self.cart_token, self.owner)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(run, range(2)))
+        self.assertEqual(results[0], results[1])
+        self.assertEqual(self.payments.calls, 1)
+        self.assertEqual(len(self.orders_repo.list_for_owner(self.owner)), 1)
+
+    def test_failed_order_build_does_not_consume_cart_or_key(self):
+        payload = checkout_payload(self.cart)
+        original = self.checkout.fulfillment.validate
+        def fail(_):
+            raise RuntimeError("synthetic transaction callback failure")
+        self.checkout.fulfillment.validate = fail
+        with self.assertRaises(RuntimeError):
+            self.checkout.checkout(payload, "rollback", self.cart_token, self.owner)
+        self.assertEqual(self.carts_repo.get_by_public_id(self.cart.id), self.cart)
+        self.assertEqual(self.orders_repo.list_for_owner(self.owner), [])
+        self.assertEqual(self.payments.calls, 0)
+        self.checkout.fulfillment.validate = original
+        self.checkout.checkout(payload, "rollback", self.cart_token, self.owner)
+
+    def test_stale_revision_and_wrong_owner_cannot_claim_cart(self):
+        from backend.retrobites.errors import Conflict
+        def unexpected(*_):
+            self.fail("Order builder must not run")
+        other = OwnerRef(OwnerKind.CUSTOMER, "synthetic-other")
+        for revision, owner in ((0, self.owner), (self.cart.revision, other)):
+            with self.assertRaises(Conflict):
+                self.orders_repo.begin_checkout(self.cart.id, revision, "key", "fingerprint", owner, unexpected)
+        self.assertFalse(self.carts_repo.get_by_public_id(self.cart.id).checked_out)
+
+    def test_same_client_key_for_distinct_customers_has_distinct_payments(self):
+        orders = []
+        for subject in ("synthetic-customer-a", "synthetic-customer-b"):
+            owner = OwnerRef(OwnerKind.CUSTOMER, subject)
+            cart, token = self.carts.create(owner)
+            cart = self.carts.add_item(cart.id, token, owner, {"menuItemId": "burger", "quantity": 1})
+            orders.append(self.checkout.checkout(checkout_payload(cart), "shared", token, owner)[0])
+        self.assertNotEqual(orders[0].payment_reference, orders[1].payment_reference)
+        self.assertEqual(self.payments.calls, 2)
+
+    def test_mock_reference_stable_per_order_and_attempt(self):
+        from dataclasses import replace
+        order, _ = self.checkout.checkout(checkout_payload(self.cart), "reference", self.cart_token, self.owner)
+        gateway = MockPaymentGateway()
+        first = gateway.initiate(order, "attempt-a")
+        self.assertEqual(first, gateway.initiate(order, "attempt-a"))
+        self.assertEqual(first, MockPaymentGateway().initiate(order, "attempt-a"))
+        self.assertNotEqual(first.reference, gateway.initiate(order, "attempt-b").reference)
+        self.assertNotEqual(first.reference, gateway.initiate(replace(order, id="other-order"), "attempt-a").reference)
 
     def test_failed_payment_does_not_confirm_order(self):
         self.payments.status = PaymentStatus.FAILED
@@ -158,10 +261,12 @@ class OrderProcessingUnitTests(unittest.TestCase):
 class OrderProcessingHttpTests(unittest.TestCase):
     def setUp(self):
         self.payments = MockPaymentGateway()
+        carts = InMemoryCartRepository()
+        menu_repo = menu()
         self.app = create_app(
-            menu_repository=menu(),
-            cart_repository=InMemoryCartRepository(),
-            order_repository=InMemoryOrderRepository(),
+            menu_repository=menu_repo,
+            cart_repository=carts,
+            order_repository=InMemoryOrderRepository(carts, menu_repo),
             payment_gateway=self.payments,
             authenticator=InMemoryAuthenticator(
                 guest_sessions={"guest-secret": "guest-1"},

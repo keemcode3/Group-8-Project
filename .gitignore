@@ -4,3 +4,7 @@ __pycache__/
 integration-report.json
 integration-report.md
 test-results.txt
+# Local runtime credentials; retain only explicit empty templates.
+.env
+.env.*
+!.env.example

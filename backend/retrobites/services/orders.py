@@ -3,7 +3,6 @@ import hmac
 import base64
 import uuid
 import json
-from dataclasses import replace
 from datetime import UTC, datetime
 
 from ..errors import Conflict, Forbidden, InvalidRequest, NotFound, Unauthorized, ValidationFailed
@@ -50,55 +49,62 @@ class CheckoutService:
         if not isinstance(order_input, dict) or not isinstance(order_input.get("cartId"), str):
             raise InvalidRequest("order.cartId is required")
         cart = self.carts.get_authorized(order_input["cartId"], cart_token, owner)
-        validation = self.validation.validate(cart, order_input.get("cartRevision"), order_input.get("fulfillment"))
-        if not validation.valid:
-            raise ValidationFailed(validation.issues[0]["message"])
-        fulfillment = order_input["fulfillment"]
-        fulfillment_result = self.fulfillment.validate(fulfillment)
-        if not fulfillment_result.valid:
-            raise ValidationFailed(fulfillment_result.issues[0]["message"])
-        totals = self.pricing.calculate(cart, fulfillment["type"])
-        order_id = str(uuid.uuid4())
-        access_token = self._token(order_id)
-        snapshots = tuple(
-            OrderItemSnapshot(
-                item.menu_item_id,
-                self.carts.menu.get(item.menu_item_id).name,
-                self.carts.menu.get(item.menu_item_id).price,
-                item.quantity,
-                item.option_ids,
-                item.special_instructions,
-                str(uuid.uuid4()),
-                tuple(option for option in self.carts.menu.get(item.menu_item_id).customizations if option.id in item.option_ids),
-            )
-            for item in cart.items
-        )
-        pending = Order(
-            id=order_id,
-            owner=owner,
-            access_token_hash=self._hash(access_token),
-            items=snapshots,
-            totals=totals,
-            fulfillment=fulfillment,
-            customer={key: customer[key].strip() for key in ("name", "email", "phone")},
-            estimated_completion_at=self.fulfillment.estimated_completion_at(fulfillment),
-            updated_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        )
         fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-        claim = self.orders.begin_checkout(pending, idempotency_key, fingerprint, owner)
-        if not claim.created:
-            if claim.order.payment_status == PaymentStatus.PENDING:
-                initiated = self.payments.initiate(claim.order, f"checkout:{idempotency_key}")
-                verified = self.payments.verify(initiated.reference)
-                claim = replace(
-                    claim,
-                    order=self.orders.record_payment(claim.order.id, verified, claim.order.version),
+
+        def build_order(cart, menu):
+            validation = OrderValidationService(menu).validate(cart, order_input.get("cartRevision"), order_input.get("fulfillment"))
+            if not validation.valid:
+                raise ValidationFailed(validation.issues[0]["message"])
+            fulfillment = order_input["fulfillment"]
+            fulfillment_result = self.fulfillment.validate(fulfillment)
+            if not fulfillment_result.valid:
+                raise ValidationFailed(fulfillment_result.issues[0]["message"])
+            totals = PricingService(menu, self.pricing.config).calculate(cart, fulfillment["type"])
+            order_id = str(uuid.uuid4())
+            access_token = self._token(order_id)
+            snapshots = tuple(
+                OrderItemSnapshot(
+                    item.menu_item_id,
+                    menu.get(item.menu_item_id).name,
+                    menu.get(item.menu_item_id).price,
+                    item.quantity,
+                    item.option_ids,
+                    item.special_instructions,
+                    str(uuid.uuid4()),
+                    tuple(option for option in menu.get(item.menu_item_id).customizations if option.id in item.option_ids),
                 )
-            return claim.order, self._token(claim.order.id)
-        initiated = self.payments.initiate(claim.order, f"checkout:{idempotency_key}")
-        verified = self.payments.verify(initiated.reference)
-        updated = self.orders.record_payment(claim.order.id, verified, claim.order.version)
-        return updated, access_token
+                for item in cart.items
+            )
+            pending = Order(
+                id=order_id,
+                owner=owner,
+                access_token_hash=self._hash(access_token),
+                items=snapshots,
+                totals=totals,
+                fulfillment=fulfillment,
+                customer={key: customer[key].strip() for key in ("name", "email", "phone")},
+                estimated_completion_at=self.fulfillment.estimated_completion_at(fulfillment),
+                updated_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            )
+            return pending
+
+        claim = self.orders.begin_checkout(
+            cart.id, order_input.get("cartRevision"), idempotency_key,
+            fingerprint, owner, build_order,
+        )
+        order = claim.order
+        if order.payment_status == PaymentStatus.PENDING:
+            initiated = self.payments.initiate(order, f"checkout:{order.id}:initial")
+            verified = self.payments.verify(initiated.reference)
+            try:
+                order = self.orders.record_payment(order.id, verified, order.version)
+            except Conflict:
+                # Another identical checkout may have applied this verified result.
+                current = self.orders.get_by_public_id(order.id)
+                if current is None or current.payment_reference != verified.reference or current.payment_status != verified.status:
+                    raise
+                order = current
+        return order, self._token(order.id)
 
     def _token(self, order_id: str) -> str:
         digest = hmac.new(self.order_token_secret, order_id.encode("utf-8"), hashlib.sha256).digest()

@@ -17,6 +17,12 @@ SELECT COUNT(*) AS carts, COUNT(DISTINCT public_id) AS distinct_cart_public_ids 
 SELECT COUNT(*) AS orders, COUNT(DISTINCT idempotency_key) AS distinct_idempotency_keys FROM customer_orders;
 SELECT c.public_id, ((c.user_id IS NOT NULL)::integer + (c.guest_session_id IS NOT NULL)::integer) AS owner_count
 FROM carts c;
+SELECT COUNT(*) AS cart_credentials FROM cart_access_credentials;
+SELECT COUNT(*) AS order_credentials FROM order_access_credentials;
+SELECT COUNT(*) AS orders_with_nonnegative_versions
+FROM customer_orders WHERE order_version >= 0;
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public'
+  AND indexname IN ('customer_orders_user_idempotency_uq', 'customer_orders_guest_idempotency_uq');
 
 -- Public-ID uniqueness and duplicate idempotency are enforced by unique indexes.
 SELECT indexname FROM pg_indexes WHERE schemaname = 'public'
@@ -38,6 +44,16 @@ BEGIN
     RAISE EXCEPTION 'duplicate idempotency key was accepted';
 EXCEPTION WHEN unique_violation THEN
     RAISE NOTICE 'PASS duplicate idempotency key rejected';
+END $$;
+
+DO $$
+BEGIN
+    INSERT INTO carts (public_id, user_id, guest_session_id, status)
+    SELECT 'probe-two-owners', user_id, guest_session_id, 'active'
+    FROM app_users CROSS JOIN guest_sessions LIMIT 1;
+    RAISE EXCEPTION 'cart with two owners was accepted';
+EXCEPTION WHEN check_violation THEN
+    RAISE NOTICE 'PASS cart with two owners rejected';
 END $$;
 
 DO $$

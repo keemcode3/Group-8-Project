@@ -80,7 +80,7 @@
     },
     {
       "operationId": "checkout_create",
-      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/models.py", "backend/retrobites/ports.py", "backend/retrobites/services/orders.py"],
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/models.py", "backend/retrobites/ports.py", "backend/retrobites/services/orders.py", "backend/retrobites/adapters/in_memory.py", "tests/backend/test_order_processing.py"],
       "frontendFiles": [], "fixtures": []
     },
     {

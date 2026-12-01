@@ -32,3 +32,13 @@ not a complete semantic compatibility proof. Documentation-only operation edits
 and new standalone routes do not change existing signatures. Baseline/shared
 schema evolution may need a scoped detector refinement reviewed by the affected
 developers. Do not delete the baseline or weaken checks silently to obtain green CI.
+
+## Backend persistence interface revision ? checkout remediation
+
+OrderRepository.begin_checkout now takes source cart public ID, expected revision,
+owner-scoped key/fingerprint, trusted owner and a transaction-local order builder,
+rather than a precomputed Order. InMemoryOrderRepository now requires the shared
+cart and menu repositories. This is an internal adapter signature change; HTTP
+OpenAPI and SQL are unchanged. Database implementers must adopt the new signature
+and transaction rules in docs/backend/PERSISTENCE_HANDOFF.md. Backend/database
+review of this interface is required before merge; no approval is claimed here.

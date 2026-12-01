@@ -3,6 +3,9 @@ from threading import RLock
 from dataclasses import replace
 from datetime import UTC, datetime
 import hmac
+import hashlib
+import json
+from copy import deepcopy
 
 from ..errors import Conflict
 from ..models import (
@@ -58,7 +61,7 @@ class InMemoryCartRepository:
     def save_by_public_id(self, cart: Cart, expected_revision: int) -> None:
         with self._lock:
             current = self._carts.get(cart.id)
-            if current is None or current.revision != expected_revision:
+            if current is None or current.checked_out or current.owner != cart.owner or current.revision != expected_revision:
                 raise Conflict("Cart was modified by another request")
             self._carts[cart.id] = cart
 
@@ -66,14 +69,17 @@ class InMemoryCartRepository:
 class InMemoryOrderRepository:
     """Atomic test double; PostgreSQL must provide equivalent transaction semantics."""
 
-    def __init__(self):
+    def __init__(self, carts: InMemoryCartRepository, menu: InMemoryMenuRepository):
+        self.carts = carts
+        self.menu = menu
         self._orders: dict[str, Order] = {}
         self._history: dict[str, list[dict]] = {}
         self._idempotency: dict[tuple[OwnerRef, str], tuple[str, str]] = {}
         self._lock = RLock()
 
-    def begin_checkout(self, order: Order, idempotency_key: str, request_fingerprint: str, owner: OwnerRef) -> CheckoutClaim:
-        with self._lock:
+    def begin_checkout(self, cart_public_id, expected_revision, idempotency_key,
+                       request_fingerprint, owner, build_order) -> CheckoutClaim:
+        with self.carts._lock, self._lock:
             key = (owner, idempotency_key)
             existing = self._idempotency.get(key)
             if existing:
@@ -81,8 +87,15 @@ class InMemoryOrderRepository:
                 if not hmac.compare_digest(existing_fingerprint, request_fingerprint):
                     raise Conflict("Idempotency key was already used for a different checkout request")
                 return CheckoutClaim(self._orders[existing_id], False)
+            cart = self.carts._carts.get(cart_public_id)
+            if (cart is None or cart.owner != owner or cart.checked_out
+                    or isinstance(expected_revision, bool) or not isinstance(expected_revision, int)
+                    or cart.revision != expected_revision):
+                raise Conflict("Cart is missing, consumed, stale or owned by another identity")
+            order = build_order(cart, deepcopy(self.menu))
             if order.owner != owner or order.id in self._orders:
                 raise Conflict("Order identity or ownership conflicts with persistence state")
+            self.carts._carts[cart.id] = replace(cart, checked_out=True, revision=cart.revision + 1)
             self._orders[order.id] = order
             self._history[order.id] = [{"status": order.status.value, "at": order.updated_at}]
             self._idempotency[key] = (order.id, request_fingerprint)
@@ -192,17 +205,21 @@ class MockPaymentGateway:
         self.status = status
         self.calls = 0
         self._results: dict[str, PaymentResult] = {}
-        self._idempotency: dict[str, PaymentResult] = {}
+        self._idempotency: dict[tuple[str, str], PaymentResult] = {}
+        self._lock = RLock()
 
     def initiate(self, order: Order, idempotency_key: str) -> PaymentResult:
-        if idempotency_key in self._idempotency:
-            return self._idempotency[idempotency_key]
-        self.calls += 1
-        reference = f"mock_{order.id}_{self.calls}"
-        result = PaymentResult(self.status, reference)
-        self._results[reference] = result
-        self._idempotency[idempotency_key] = result
-        return result
+        with self._lock:
+            key = (order.id, idempotency_key)
+            if key in self._idempotency:
+                return self._idempotency[key]
+            self.calls += 1
+            identity = json.dumps(key, separators=(",", ":")).encode("utf-8")
+            reference = "mock_" + hashlib.sha256(identity).hexdigest()
+            result = PaymentResult(self.status, reference)
+            self._results[reference] = result
+            self._idempotency[key] = result
+            return result
 
     def verify(self, payment_reference: str) -> PaymentResult:
         return self._results[payment_reference]

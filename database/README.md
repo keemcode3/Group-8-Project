@@ -12,6 +12,7 @@ database `retrobites` already exists.
 - `sql/002_seed_reference_data.sql` — synthetic roles, categories, menu items and options.
 - `sql/003_seed_sample_data.sql` — synthetic registered/guest carts and a mock-paid order.
 - `sql/900_test_queries.sql` — read-only checks and rollback/constraint probes.
+- `sql/004_backend_integration_remediation.sql` — versioned backend compatibility migration.
 - `docs/INTEGRATION.md` — execution, API mapping, and known contract gaps.
 - `docs/DATA_ACCESS.md` — backend query/transaction operations.
 
@@ -39,6 +40,8 @@ No application database adapter or production API exists yet.
 ## Phase 3 execution order
 
 On a fresh development database, apply `001_create_schema.sql`, then
-`002_seed_reference_data.sql`, then `003_seed_sample_data.sql`. Run
-`900_test_queries.sql` last. The seed scripts are development fixtures and are
-not a production migration strategy.
+`002_seed_reference_data.sql`, `003_seed_sample_data.sql`, and finally
+`004_backend_integration_remediation.sql`. Run `900_test_queries.sql` last.
+On an existing Phase 3 database, apply only migration 004 before verification.
+The seed scripts are development fixtures and are not a production migration
+strategy.

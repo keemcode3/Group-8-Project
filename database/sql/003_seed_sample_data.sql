@@ -71,7 +71,15 @@ SELECT order_id, 'pending', 'confirmed', 'Synthetic fixture payment accepted'
 FROM customer_orders WHERE public_id = 'order-demo-1001'
   AND NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = customer_orders.order_id AND h.to_status = 'confirmed');
 INSERT INTO order_status_history (order_id, from_status, to_status, note)
-SELECT order_id, 'confirmed', 'completed', 'Synthetic fixture completed'
+SELECT order_id, 'confirmed', 'preparing', 'Synthetic fixture preparation started'
+FROM customer_orders WHERE public_id = 'order-demo-1001'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = customer_orders.order_id AND h.to_status = 'preparing');
+INSERT INTO order_status_history (order_id, from_status, to_status, note)
+SELECT order_id, 'preparing', 'ready_for_pickup', 'Synthetic fixture ready for pickup'
+FROM customer_orders WHERE public_id = 'order-demo-1001'
+  AND NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = customer_orders.order_id AND h.to_status = 'ready_for_pickup');
+INSERT INTO order_status_history (order_id, from_status, to_status, note)
+SELECT order_id, 'ready_for_pickup', 'completed', 'Synthetic fixture completed'
 FROM customer_orders WHERE public_id = 'order-demo-1001'
   AND NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = customer_orders.order_id AND h.to_status = 'completed');
 

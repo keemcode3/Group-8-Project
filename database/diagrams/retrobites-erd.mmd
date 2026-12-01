@@ -18,12 +18,19 @@ erDiagram
     MENU_ITEMS o|--o{ ORDER_ITEMS : historical_source
     ORDER_ITEMS ||--o{ ORDER_ITEM_OPTIONS : snapshots
     CUSTOMER_ORDERS ||--o{ PAYMENTS : has_attempts
+    CUSTOMER_ORDERS ||--o{ ORDER_ACCESS_CREDENTIALS : protected_by
+    CARTS ||--o{ CART_ACCESS_CREDENTIALS : protected_by
+    APP_USERS o|--o{ CART_ACCESS_CREDENTIALS : owns
+    GUEST_SESSIONS o|--o{ CART_ACCESS_CREDENTIALS : owns
+    APP_USERS o|--o{ ORDER_ACCESS_CREDENTIALS : owns
+    GUEST_SESSIONS o|--o{ ORDER_ACCESS_CREDENTIALS : owns
     CUSTOMER_ORDERS ||--|{ ORDER_STATUS_HISTORY : records
     APP_USERS o|--o{ ORDER_STATUS_HISTORY : changes
     PAYMENTS ||--o{ PAYMENT_EVENTS : receives
 
     APP_USERS {
         integer user_id PK
+        text public_id UK
         text email UK
         text password_hash
         text full_name
@@ -42,6 +49,7 @@ erDiagram
     }
     GUEST_SESSIONS {
         integer guest_session_id PK
+        text public_id UK
         text token_hash UK
         text contact_name
         text contact_email
@@ -106,6 +114,7 @@ erDiagram
     CUSTOMER_ORDERS {
         integer order_id PK
         text public_id UK
+        integer order_version
         integer user_id FK
         integer guest_session_id FK
         integer cart_id FK,UK
@@ -128,12 +137,15 @@ erDiagram
     }
     ORDER_ITEM_OPTIONS {
         integer order_item_option_id PK
+        text public_id UK
+        integer option_id FK
         integer order_item_id FK
         text option_name_snapshot
         integer price_delta_cents
     }
     PAYMENTS {
         integer payment_id PK
+        text public_id UK
         integer order_id FK
         text provider
         text provider_reference
@@ -151,9 +163,26 @@ erDiagram
     }
     PAYMENT_EVENTS {
         integer payment_event_id PK
+        text public_id UK
         integer payment_id FK
         text provider
         text event_reference
         text resulting_status
         timestamptz received_at
+    }
+    CART_ACCESS_CREDENTIALS {
+        integer cart_access_credential_id PK
+        text public_id UK
+        integer cart_id FK
+        text credential_digest UK
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    ORDER_ACCESS_CREDENTIALS {
+        integer order_access_credential_id PK
+        text public_id UK
+        integer order_id FK
+        text credential_digest UK
+        timestamptz expires_at
+        timestamptz revoked_at
     }

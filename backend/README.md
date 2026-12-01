@@ -36,3 +36,10 @@ python tools/integration/check.py
 
 These are unit and mocked HTTP integration tests. They are not database-backed or
 end-to-end tests.
+
+## PostgreSQL development handoff
+
+See [adapter setup](../docs/backend/POSTGRESQL_ADAPTER_SETUP.md) and
+[repository checklist](../docs/backend/PERSISTENCE_HANDOFF.md). Optional driver
+dependencies are in `requirements-postgres.txt`; `.env.example` is an empty template,
+not an implemented environment loader. PostgreSQL composition is pending.

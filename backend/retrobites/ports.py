@@ -1,4 +1,4 @@
-from typing import Protocol
+from typing import Callable, Protocol
 
 from .models import AuthContext, Cart, CheckoutClaim, Order, OrderStatus, OwnerRef, PaymentResult, PaymentStatus, MenuItem
 
@@ -30,7 +30,19 @@ class OrderRepository(Protocol):
     order on retries. Payment/status updates must use optimistic versions.
     """
 
-    def begin_checkout(self, order: Order, idempotency_key: str, request_fingerprint: str, owner: OwnerRef) -> CheckoutClaim: ...
+    def begin_checkout(
+        self, cart_public_id: str, expected_revision: int, idempotency_key: str,
+        request_fingerprint: str, owner: OwnerRef,
+        build_order: Callable[[Cart, MenuRepository], Order],
+    ) -> CheckoutClaim:
+        """Replay first; otherwise lock/authorize active cart and compare revision.
+
+        Call build_order with the locked cart and transaction-scoped menu view.
+        Atomically persist its order/snapshots/history/key and consume the cart.
+        Callback errors roll back everything. No provider calls inside this unit.
+        See docs/backend/PERSISTENCE_HANDOFF.md for the complete adapter contract.
+        """
+        ...
 
     def get_by_public_id(self, order_public_id: str) -> Order | None: ...
 

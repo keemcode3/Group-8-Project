@@ -115,10 +115,12 @@ class PhaseOneUnitTests(unittest.TestCase):
 
 class PhaseOneHttpTests(unittest.TestCase):
     def setUp(self) -> None:
+        carts = InMemoryCartRepository()
+        menu_repo = InMemoryMenuRepository(menu_items())
         self.app = create_app(
-            menu_repository=InMemoryMenuRepository(menu_items()),
-            cart_repository=InMemoryCartRepository(),
-            order_repository=InMemoryOrderRepository(),
+            menu_repository=menu_repo,
+            cart_repository=carts,
+            order_repository=InMemoryOrderRepository(carts, menu_repo),
             payment_gateway=MockPaymentGateway(),
             authenticator=InMemoryAuthenticator(guest_sessions={"guest-secret": "guest-1"}),
             pricing_config=PricingConfig(tax_rate_basis_points=1_000, delivery_fee=250),
