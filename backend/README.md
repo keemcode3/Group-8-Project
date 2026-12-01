@@ -1,8 +1,9 @@
 # RetroBites backend
 
-Phase 1 is a dependency-free Python modular monolith. It implements cart business
-logic, authoritative pricing, initial order validation, and the corresponding
-WSGI endpoints from `contracts/openapi.json`. Python was selected because it is
+The backend is a dependency-free Python modular monolith. It implements cart
+ownership and mutation, authoritative pricing, order validation, atomic checkout
+reservation, payment abstraction, fulfillment estimates, order access, and status
+transitions through WSGI endpoints from `contracts/openapi.json`. Python was selected because it is
 the only language already present in the repository; no runtime framework has
 been introduced while the team stack is still undecided.
 
@@ -11,8 +12,7 @@ been introduced while the team stack is still undecided.
 - `app.py` is the WSGI composition and routing layer.
 - `controllers.py` translates HTTP-shaped requests into service calls.
 - `services/` owns cart, pricing, and validation business rules.
-- `ports.py` defines the menu and cart persistence interfaces owned by the
-  database integration boundary.
+- `ports.py` defines menu, cart, order, authentication, and payment interfaces.
 - `adapters/in_memory.py` is only a development/test adapter. It is not production
   persistence and the application factory never selects it implicitly.
 - `config.py` holds owner-supplied pricing policy. Current defaults are deliberately
@@ -20,9 +20,10 @@ been introduced while the team stack is still undecided.
 - `errors.py` centralizes public errors; the WSGI layer never returns stack traces.
 
 Production composition must inject database-team implementations of
-`MenuRepository` and `CartRepository`. Cart writes use optimistic revisions so a
-database adapter can preserve the same concurrency boundary. The frontend must
-retain and send the opaque `X-Cart-Token`; only its SHA-256 digest is persisted.
+`MenuRepository`, `CartRepository`, and `OrderRepository`, plus production
+`Authenticator` and `PaymentGateway` adapters. Public UUIDs resolve to internal
+integer keys only inside database adapters. See `docs/backend/DATA_ACCESS.md` and
+`docs/backend/INTEGRATION.md`.
 
 ## Phase 1 verification
 

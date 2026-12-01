@@ -2,11 +2,11 @@ import io
 import json
 import unittest
 
-from backend.retrobites.adapters.in_memory import InMemoryCartRepository, InMemoryMenuRepository
+from backend.retrobites.adapters.in_memory import InMemoryAuthenticator, InMemoryCartRepository, InMemoryMenuRepository, InMemoryOrderRepository, MockPaymentGateway
 from backend.retrobites.app import create_app
-from backend.retrobites.config import PricingConfig
+from backend.retrobites.config import OperationsConfig, PricingConfig, SecurityConfig
 from backend.retrobites.errors import Forbidden, InvalidRequest, ValidationFailed
-from backend.retrobites.models import Money, MenuItem
+from backend.retrobites.models import Money, MenuItem, OwnerKind, OwnerRef
 from backend.retrobites.services.cart import CartService
 from backend.retrobites.services.pricing import PricingService
 from backend.retrobites.services.validation import OrderValidationService
@@ -24,12 +24,14 @@ class PhaseOneUnitTests(unittest.TestCase):
         self.menu = InMemoryMenuRepository(menu_items())
         self.repository = InMemoryCartRepository()
         self.carts = CartService(self.repository, self.menu)
-        self.cart, self.token = self.carts.create()
+        self.owner = OwnerRef(OwnerKind.GUEST, "guest-1")
+        self.cart, self.token = self.carts.create(self.owner)
 
     def add_burger(self, quantity: int = 1):
         return self.carts.add_item(
             self.cart.id,
             self.token,
+            self.owner,
             {"menuItemId": "burger", "quantity": quantity, "optionIds": ["no-onion"], "specialInstructions": "Cut in half"},
         )
 
@@ -40,35 +42,40 @@ class PhaseOneUnitTests(unittest.TestCase):
 
     def test_rejects_missing_menu_item(self):
         with self.assertRaises(ValidationFailed):
-            self.carts.add_item(self.cart.id, self.token, {"menuItemId": "missing", "quantity": 1})
+            self.carts.add_item(self.cart.id, self.token, self.owner, {"menuItemId": "missing", "quantity": 1})
 
     def test_rejects_unavailable_menu_item(self):
         with self.assertRaises(ValidationFailed):
-            self.carts.add_item(self.cart.id, self.token, {"menuItemId": "shake", "quantity": 1})
+            self.carts.add_item(self.cart.id, self.token, self.owner, {"menuItemId": "shake", "quantity": 1})
 
     def test_rejects_invalid_customization(self):
         with self.assertRaises(ValidationFailed):
-            self.carts.add_item(self.cart.id, self.token, {"menuItemId": "burger", "quantity": 1, "optionIds": ["raw-egg"]})
+            self.carts.add_item(self.cart.id, self.token, self.owner, {"menuItemId": "burger", "quantity": 1, "optionIds": ["raw-egg"]})
 
     def test_rejects_boolean_zero_and_fractional_quantities(self):
         for value in (True, 0, 1.5):
             with self.subTest(value=value), self.assertRaises(InvalidRequest):
-                self.carts.add_item(self.cart.id, self.token, {"menuItemId": "burger", "quantity": value})
+                self.carts.add_item(self.cart.id, self.token, self.owner, {"menuItemId": "burger", "quantity": value})
 
     def test_update_and_remove_item(self):
         cart = self.add_burger()
         item_id = cart.items[0].id
-        cart = self.carts.update_quantity(cart.id, item_id, self.token, 3)
+        cart = self.carts.update_quantity(cart.id, item_id, self.token, self.owner, 3)
         self.assertEqual(cart.items[0].quantity, 3)
-        self.assertEqual(self.carts.remove_item(cart.id, item_id, self.token).items, ())
+        self.assertEqual(self.carts.remove_item(cart.id, item_id, self.token, self.owner).items, ())
 
     def test_clear_cart(self):
         cart = self.add_burger()
-        self.assertEqual(self.carts.clear(cart.id, self.token).items, ())
+        self.assertEqual(self.carts.clear(cart.id, self.token, self.owner).items, ())
 
     def test_cart_access_token_is_required(self):
         with self.assertRaises(Forbidden):
-            self.carts.get_authorized(self.cart.id, "wrong-token")
+            self.carts.get_authorized(self.cart.id, "wrong-token", self.owner)
+
+    def test_cart_is_bound_to_trusted_owner(self):
+        other = OwnerRef(OwnerKind.GUEST, "guest-2")
+        with self.assertRaises(Forbidden):
+            self.carts.get_authorized(self.cart.id, self.token, other)
 
     def test_pricing_uses_integer_cents_and_configurable_policy(self):
         cart = self.add_burger(2)
@@ -111,7 +118,12 @@ class PhaseOneHttpTests(unittest.TestCase):
         self.app = create_app(
             menu_repository=InMemoryMenuRepository(menu_items()),
             cart_repository=InMemoryCartRepository(),
+            order_repository=InMemoryOrderRepository(),
+            payment_gateway=MockPaymentGateway(),
+            authenticator=InMemoryAuthenticator(guest_sessions={"guest-secret": "guest-1"}),
             pricing_config=PricingConfig(tax_rate_basis_points=1_000, delivery_fee=250),
+            operations_config=OperationsConfig(),
+            security_config=SecurityConfig(b"test-secret-that-is-at-least-32-bytes"),
         )
 
     def request(self, method: str, path: str, body: dict | None = None, token: str | None = None):
@@ -121,6 +133,7 @@ class PhaseOneHttpTests(unittest.TestCase):
             "PATH_INFO": path,
             "CONTENT_LENGTH": str(len(raw)),
             "wsgi.input": io.BytesIO(raw),
+            "HTTP_X_GUEST_SESSION": "guest-secret",
         }
         if token:
             environ["HTTP_X_CART_TOKEN"] = token

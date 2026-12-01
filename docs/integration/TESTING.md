@@ -21,10 +21,12 @@ published as CI artifacts; check step outcomes for actual validation/test result
 
 ## Current verification levels
 
-- **Phase 1 backend tests:** unit tests cover cart mutation, authoritative pricing,
-  validation and access control; mocked WSGI tests exercise the cart, quote and
-  validation routes with in-memory ports. They do not prove database integration
-  or a deployed HTTP service.
+- **Backend unit/mocked integration tests:** cover cart ownership/mutation,
+  authoritative pricing, validation, pickup/delivery checkout, snapshots,
+  idempotency, mock payment success/failure/retry, customer/order access, staff
+  authorization and fulfillment-specific transitions. Mocked WSGI tests exercise
+  route composition. They do not prove PostgreSQL, authentication, payment-provider
+  or deployed HTTP integration.
 - **Toolkit tests:** contract structure, references, metadata, path parameters,
   schema mismatch detection, money types, payloads, bindings, literal URL/method
   detection, changed-operation mapping and conservative breaking-change checks.

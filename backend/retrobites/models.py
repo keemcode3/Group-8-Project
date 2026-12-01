@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 
 
 @dataclass(frozen=True)
@@ -7,13 +8,51 @@ class Money:
     currency: str
 
     def __post_init__(self) -> None:
-        if isinstance(self.amount, bool) or not isinstance(self.amount, int) or self.amount < 0:
+        if isinstance(self.amount, bool) or not isinstance(self.amount, int) or not 0 <= self.amount <= 2147483647:
             raise ValueError("money amount must be a nonnegative integer")
-        if not isinstance(self.currency, str) or not self.currency.strip():
+        if self.currency != "USD":
             raise ValueError("money currency must be a non-empty string")
 
     def to_dict(self) -> dict:
         return {"amount": self.amount, "currency": self.currency}
+
+
+class OwnerKind(StrEnum):
+    CUSTOMER = "customer"
+    GUEST = "guest"
+
+
+@dataclass(frozen=True)
+class OwnerRef:
+    """Trusted identity reference; never constructed from request body IDs."""
+
+    kind: OwnerKind
+    subject: str
+
+    def __post_init__(self) -> None:
+        if not self.subject:
+            raise ValueError("owner subject is required")
+
+
+@dataclass(frozen=True)
+class AuthContext:
+    owner: OwnerRef | None
+    roles: frozenset[str] = frozenset()
+
+    @property
+    def is_staff(self) -> bool:
+        return "staff" in self.roles
+
+
+@dataclass(frozen=True)
+class Customization:
+    id: str
+    name: str
+    price_adjustment: Money
+    available: bool = True
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "name": self.name, "priceAdjustment": self.price_adjustment.to_dict(), "available": self.available}
 
 
 @dataclass(frozen=True)
@@ -23,10 +62,13 @@ class MenuItem:
     price: Money
     available: bool = True
     option_ids: frozenset[str] = frozenset()
+    customizations: tuple[Customization, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.id or not self.name:
             raise ValueError("menu item id and name are required")
+        if self.customizations:
+            object.__setattr__(self, "option_ids", frozenset(option.id for option in self.customizations if option.available))
 
 
 @dataclass(frozen=True)
@@ -38,7 +80,7 @@ class CartItem:
     special_instructions: str | None = None
 
     def __post_init__(self) -> None:
-        if isinstance(self.quantity, bool) or not isinstance(self.quantity, int) or self.quantity < 1:
+        if isinstance(self.quantity, bool) or not isinstance(self.quantity, int) or not 1 <= self.quantity <= 99:
             raise ValueError("cart item quantity must be a positive integer")
 
     def to_dict(self) -> dict:
@@ -57,6 +99,7 @@ class CartItem:
 class Cart:
     id: str
     access_token_hash: str
+    owner: OwnerRef
     items: tuple[CartItem, ...] = ()
     revision: int = 0
 
@@ -106,3 +149,90 @@ class ValidationResult:
 
     def to_dict(self) -> dict:
         return {"valid": self.valid, "issues": self.issues}
+
+
+class PaymentStatus(StrEnum):
+    PENDING = "pending"
+    PAID = "paid"
+    FAILED = "failed"
+    REFUNDED = "refunded"
+
+
+class OrderStatus(StrEnum):
+    PENDING_PAYMENT = "pending"
+    CONFIRMED = "confirmed"
+    ACCEPTED = "accepted"
+    PREPARING = "preparing"
+    READY_FOR_PICKUP = "ready_for_pickup"
+    PICKED_UP = "picked_up"
+    OUT_FOR_DELIVERY = "out_for_delivery"
+    DELIVERED = "delivered"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True)
+class OrderItemSnapshot:
+    menu_item_id: str
+    name: str
+    unit_price: Money
+    quantity: int
+    option_ids: tuple[str, ...] = ()
+    special_instructions: str | None = None
+    public_id: str = ""
+    customizations: tuple[Customization, ...] = ()
+
+    def to_dict(self) -> dict:
+        value = {
+            "id": self.public_id,
+            "menuItemId": self.menu_item_id,
+            "name": self.name,
+            "unitPrice": self.unit_price.to_dict(),
+            "quantity": self.quantity,
+            "optionIds": list(self.option_ids),
+            "customizations": [option.to_dict() for option in self.customizations],
+        }
+        if self.special_instructions is not None:
+            value["specialInstructions"] = self.special_instructions
+        return value
+
+
+@dataclass(frozen=True)
+class Order:
+    id: str
+    owner: OwnerRef
+    access_token_hash: str
+    items: tuple[OrderItemSnapshot, ...]
+    totals: Totals
+    fulfillment: dict
+    customer: dict
+    status: OrderStatus = OrderStatus.PENDING_PAYMENT
+    payment_status: PaymentStatus = PaymentStatus.PENDING
+    payment_reference: str | None = None
+    estimated_completion_at: str | None = None
+    updated_at: str = ""
+    cancellation_reason: str | None = None
+    version: int = 0
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "items": [item.to_dict() for item in self.items],
+            "totals": self.totals.to_dict(),
+            "fulfillment": self.fulfillment,
+            "status": self.status.value,
+            "paymentStatus": self.payment_status.value,
+            "estimatedCompletionAt": self.estimated_completion_at,
+        }
+
+
+@dataclass(frozen=True)
+class PaymentResult:
+    status: PaymentStatus
+    reference: str
+
+
+@dataclass(frozen=True)
+class CheckoutClaim:
+    order: Order
+    created: bool

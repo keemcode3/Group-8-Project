@@ -1,5 +1,20 @@
 # Breaking change register
 
+## Pending review: trusted cart ownership and expanded order states
+
+Cart creation and cart-bound operations now require a trusted authenticated
+customer or secure guest session in addition to the existing cart capability.
+Request bodies cannot select an owner. Frontend consumers that create anonymous
+carts without session middleware must add `X-Guest-Session` or a verified customer
+bearer credential. This intentional security correction requires affected
+frontend/auth review before merge.
+
+The order-state enum adds `accepted`, `picked_up`, and `delivered` for the approved
+pickup and delivery state machines. Existing values were not removed. Order item
+responses now use immutable item/price snapshots instead of the cart-item schema.
+New additive operations provide owned order history and idempotent payment retry.
+Contract version is `0.2.0`; no changes are merged or deployed.
+
 No established application API existed at the initial analysis. Version 0.1.0
 is a proposed baseline; every operation remains proposed until supported by code.
 

@@ -23,18 +23,17 @@ class ContractTests(unittest.TestCase):
     def test_contract_has_no_local_structure_or_reference_errors(self):
         self.assertEqual([], check.contract_errors(self.spec))
 
-    def test_phase_one_operations_are_partial_and_remaining_operations_are_proposed(self):
+    def test_backend_operations_are_partial_and_provider_webhook_remains_proposed(self):
         operations = check.operations(self.spec)
-        self.assertEqual(18, len(operations))
+        self.assertEqual(20, len(operations))
         partial = {
             op["operationId"]
             for op in operations.values()
             if op["x-implementation-status"] == "partial"
         }
-        self.assertEqual(
-            {"cart_create", "cart_get", "cart_add", "cart_update", "cart_remove", "pricing_quote", "order_validate"},
-            partial,
-        )
+        self.assertEqual({op["operationId"] for op in operations.values()} - {"payment_webhook"}, partial)
+        webhook = self.spec["paths"]["/api/payments/webhook"]["post"]
+        self.assertEqual("proposed", webhook["x-implementation-status"])
         self.assertTrue(all(op["x-implementation-status"] in {"partial", "proposed"} for op in operations.values()))
 
     def test_missing_parameter_is_rejected(self):
@@ -53,6 +52,12 @@ class ContractTests(unittest.TestCase):
     def test_mismatched_fields_and_required_fields_are_rejected(self):
         errors = check.validate_value(self.spec, {'$ref':'#/components/schemas/CartItemInput'}, {'item_id':'x','quantity':0})
         self.assertGreaterEqual(len(errors), 3)
+
+    def test_special_instructions_limit_matches_backend(self):
+        schema = {'$ref':'#/components/schemas/CartItemInput'}
+        base = {'menuItemId':'burger','quantity':1}
+        self.assertEqual([], check.validate_value(self.spec, schema, {**base, 'specialInstructions':'x' * 500}))
+        self.assertTrue(check.validate_value(self.spec, schema, {**base, 'specialInstructions':'x' * 501}))
 
     def test_pickup_and_delivery_payloads(self):
         schema = {'$ref':'#/components/schemas/Fulfillment'}
@@ -138,7 +143,7 @@ class ContractTests(unittest.TestCase):
             report = check.review(Path(tmp), self.spec, {'bindings':[]})
             self.assertFalse(report['blocking'])
             self.assertEqual([], report['working_integrations'])
-            self.assertEqual(18, len(report['missing_integrations']))
+            self.assertEqual(len(check.operations(self.spec)), len(report['missing_integrations']))
 
     def test_implemented_claim_without_evidence_blocks(self):
         self.spec['paths']['/api/menu']['get']['x-implementation-status']='implemented'
@@ -149,7 +154,7 @@ class ContractTests(unittest.TestCase):
     def test_changed_contract_affects_every_operation(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = check.review(Path(tmp), self.spec, {'bindings':[]}, ['contracts/openapi.json'])
-            self.assertEqual(18, len(report['affected_operations']))
+            self.assertEqual(len(check.operations(self.spec)), len(report['affected_operations']))
 
 
 class MockHttpBoundaryTests(unittest.TestCase):

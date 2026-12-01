@@ -2,21 +2,21 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RetroBites proposed API contract",
-    "version": "0.1.0",
-    "description": "All operations are proposed from approved ordering requirements. No application implementation exists. Paths, fields, authentication and status values require team review before implementation. Money uses integer minor units; currency, tax/fee policies, allowed transitions, delivery limits, notifications and cancellation/refund rules remain owner decisions."
+    "version": "0.2.0",
+    "description": "Backend routes and business logic are partial pending production authentication, PostgreSQL adapters, deployment composition and approved business policy. Public IDs are opaque strings; database integer keys are never exposed. Money uses integer minor units. Mocked adapters are development/test only."
   },
   "paths": {
     "/api/menu": {
       "get": {
         "operationId": "menu_list",
         "summary": "Retrieve menu items and authoritative display prices",
-        "description": "Retrieve menu items and authoritative display prices. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve menu items and authoritative display prices through the MenuRepository port. Production PostgreSQL adapter and frontend consumer are pending.",
         "tags": [
           "menu"
         ],
         "security": [],
         "x-authentication": "Public proposed endpoint",
-        "x-implementation-status": "proposed",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -80,13 +80,13 @@
       "get": {
         "operationId": "menu_availability",
         "summary": "Check current item availability",
-        "description": "Check current item availability. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Check current item availability through the MenuRepository port. Production PostgreSQL adapter and frontend consumer are pending.",
         "tags": [
           "menu"
         ],
         "security": [],
         "x-authentication": "Public proposed endpoint",
-        "x-implementation-status": "proposed",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -176,8 +176,11 @@
         "tags": [
           "cart"
         ],
-        "security": [],
-        "x-authentication": "Public endpoint",
+        "security": [
+          {"customerBearer": []},
+          {"guestSession": []}
+        ],
+        "x-authentication": "Trusted customer bearer or secure guest session; request bodies cannot select an owner",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -247,11 +250,10 @@
           "cart"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -363,11 +365,10 @@
           "cart"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -489,11 +490,10 @@
           "cart"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -623,11 +623,10 @@
           "cart"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -749,11 +748,10 @@
           "pricing"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -853,11 +851,10 @@
           "order"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
         "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
@@ -952,13 +949,13 @@
       "post": {
         "operationId": "fulfillment_validate",
         "summary": "Validate pickup or delivery details and applicable fee",
-        "description": "Validate pickup or delivery details and applicable fee. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Validate pickup or delivery shape, return configured fee, and support configurable estimates. Delivery-area policy remains pending.",
         "tags": [
           "fulfillment"
         ],
         "security": [],
         "x-authentication": "Public proposed endpoint",
-        "x-implementation-status": "proposed",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1032,17 +1029,16 @@
       "post": {
         "operationId": "checkout_create",
         "summary": "Revalidate and price an order and initiate a provider payment session",
-        "description": "Revalidate and price an order and initiate a provider payment session. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Atomically reserve idempotency and persist a pending order with item/price snapshots before initiating and verifying payment. Production persistence, authentication and payment adapters are pending.",
         "tags": [
           "checkout"
         ],
         "security": [
-          {
-            "cartAccess": []
-          }
+          {"customerBearer": [], "cartAccess": []},
+          {"guestSession": [], "cartAccess": []}
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Matching trusted customer/guest owner plus opaque X-Cart-Token",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1144,21 +1140,46 @@
         }
       }
     },
+    "/api/orders": {
+      "get": {
+        "operationId": "orders_history",
+        "summary": "Retrieve orders owned by the authenticated customer or guest session",
+        "description": "Returns only orders whose trusted owner matches the resolved customer or guest session. Production authentication and persistence adapters are pending.",
+        "tags": ["order"],
+        "security": [
+          {"customerBearer": []},
+          {"guestSession": []}
+        ],
+        "x-authentication": "Trusted customer bearer or secure guest session; request bodies cannot select an owner",
+        "x-implementation-status": "partial",
+        "x-dependencies": {
+          "frontend": "Implement an approved order-history consumer",
+          "backend": "Route and ownership checks exist; production composition remains pending",
+          "database": "Implement OrderRepository.list_for_owner using public IDs and internal owner relationships"
+        },
+        "responses": {
+          "200": {"description": "Owned orders", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Orders"}}}},
+          "401": {"description": "Authentication missing or invalid", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "403": {"description": "Caller lacks permission", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "500": {"description": "Internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
+      }
+    },
     "/api/orders/{orderId}/payment": {
       "get": {
         "operationId": "payment_get",
         "summary": "Retrieve payment status without processing a new charge",
-        "description": "Retrieve payment status without processing a new charge. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve payment status for an authorized order through the payment abstraction. Production provider and persistence adapters are pending.",
         "tags": [
           "payment"
         ],
         "security": [
-          {
-            "orderAccess": []
-          }
+          {"customerBearer": []},
+          {"guestSession": []},
+          {"orderAccess": []}
         ],
-        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Trusted matching owner or opaque X-Order-Token",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1258,6 +1279,39 @@
             "description": "Opaque resource identifier; authorization must verify ownership"
           }
         ]
+      }
+    },
+    "/api/orders/{orderId}/payment/retry": {
+      "post": {
+        "operationId": "payment_retry",
+        "summary": "Retry a failed payment without creating another order",
+        "description": "Retries only a failed payment on an owned pending order. The payment adapter must enforce the supplied idempotency boundary. Mock payments are never real transactions.",
+        "tags": ["payment"],
+        "security": [
+          {"customerBearer": []},
+          {"guestSession": [], "orderAccess": []},
+          {"orderAccess": []}
+        ],
+        "x-authentication": "Trusted matching customer/guest owner or opaque X-Order-Token",
+        "x-implementation-status": "partial",
+        "x-dependencies": {
+          "frontend": "Implement approved retry UX without collecting raw card data in this API",
+          "backend": "Retry orchestration exists; production provider adapter remains pending",
+          "database": "Implement optimistic OrderRepository.record_payment using public order ID"
+        },
+        "parameters": [
+          {"name": "orderId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}, "description": "Opaque public order identifier"},
+          {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string", "minLength": 1, "maxLength": 200}, "description": "Client-generated payment-attempt idempotency key"}
+        ],
+        "responses": {
+          "200": {"description": "Current payment state", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Payment"}}}},
+          "400": {"description": "Invalid request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "401": {"description": "Authentication missing or invalid", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "403": {"description": "Caller lacks permission", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "404": {"description": "Order not found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "409": {"description": "Payment is not retryable or idempotency conflict", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+          "500": {"description": "Internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        }
       }
     },
     "/api/payments/webhook": {
@@ -1368,17 +1422,17 @@
       "get": {
         "operationId": "order_confirmation",
         "summary": "Retrieve saved order details reflecting actual acceptance and payment state",
-        "description": "Retrieve saved order details reflecting actual acceptance and payment state. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve snapshotted order details after enforcing customer or guest ownership. Production persistence and authentication adapters are pending.",
         "tags": [
           "order"
         ],
         "security": [
-          {
-            "orderAccess": []
-          }
+          {"customerBearer": []},
+          {"guestSession": []},
+          {"orderAccess": []}
         ],
-        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Trusted matching owner or opaque X-Order-Token",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1484,17 +1538,17 @@
       "get": {
         "operationId": "order_tracking",
         "summary": "Retrieve order fulfillment progress",
-        "description": "Retrieve order fulfillment progress. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve authorized fulfillment progress and update timestamp. Production persistence and authentication adapters are pending.",
         "tags": [
           "order"
         ],
         "security": [
-          {
-            "orderAccess": []
-          }
+          {"customerBearer": []},
+          {"guestSession": []},
+          {"orderAccess": []}
         ],
-        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Trusted matching owner or opaque X-Order-Token",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1600,17 +1654,17 @@
       "post": {
         "operationId": "order_cancel",
         "summary": "Request cancellation subject to approved business and refund rules",
-        "description": "Request cancellation subject to approved business and refund rules. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Request cancellation before preparation after enforcing ownership. Refund policy and production persistence remain pending.",
         "tags": [
           "order"
         ],
         "security": [
-          {
-            "orderAccess": []
-          }
+          {"customerBearer": []},
+          {"guestSession": []},
+          {"orderAccess": []}
         ],
-        "x-authentication": "Proposed order authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Trusted matching owner or opaque X-Order-Token",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1726,7 +1780,7 @@
       "get": {
         "operationId": "staff_orders",
         "summary": "Retrieve staff-authorized orders with pagination",
-        "description": "Retrieve staff-authorized orders with pagination. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve confirmed orders after enforcing a trusted staff role. Production authentication, persistence and pagination remain pending.",
         "tags": [
           "staff"
         ],
@@ -1736,7 +1790,7 @@
           }
         ],
         "x-authentication": "Proposed staff authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -1841,7 +1895,7 @@
       "patch": {
         "operationId": "staff_status",
         "summary": "Update order status with transition and concurrency validation",
-        "description": "Update order status with transition and concurrency validation. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Update order status after trusted staff authorization, fulfillment-specific transition validation and optimistic concurrency checks. Production adapters are pending.",
         "tags": [
           "staff"
         ],
@@ -1851,7 +1905,7 @@
           }
         ],
         "x-authentication": "Proposed staff authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
           "backend": "Implement and test this route and its business rules; no provider exists",
@@ -2126,6 +2180,35 @@
           "quantity",
           "optionIds"
         ],
+        "additionalProperties": false
+      },
+      "OrderItemSnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "customizations": {"type": "array", "items": {"$ref": "#/components/schemas/Customization"}},
+          "menuItemId": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "unitPrice": {"$ref": "#/components/schemas/Money"},
+          "quantity": {"type": "integer", "minimum": 1},
+          "optionIds": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "specialInstructions": {"type": "string", "maxLength": 500}
+        },
+        "required": ["menuItemId", "name", "unitPrice", "quantity", "optionIds"],
+        "additionalProperties": false
+      },
+      "Customization": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "priceAdjustment": {"$ref": "#/components/schemas/Money"},
+          "available": {"type": "boolean"}
+        },
+        "required": ["id", "name", "priceAdjustment", "available"],
         "additionalProperties": false
       },
       "Cart": {
@@ -2413,9 +2496,12 @@
         "enum": [
           "pending",
           "confirmed",
+          "accepted",
           "preparing",
           "ready_for_pickup",
+          "picked_up",
           "out_for_delivery",
+          "delivered",
           "completed",
           "cancelled"
         ]
@@ -2465,7 +2551,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CartItem"
+              "$ref": "#/components/schemas/OrderItemSnapshot"
             }
           },
           "totals": {
@@ -2479,6 +2565,10 @@
           },
           "paymentStatus": {
             "$ref": "#/components/schemas/PaymentState"
+          },
+          "estimatedCompletionAt": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -2488,6 +2578,7 @@
           "fulfillment",
           "status",
           "paymentStatus"
+          ,"estimatedCompletionAt"
         ],
         "additionalProperties": false
       },
@@ -2642,6 +2733,17 @@
         "in": "header",
         "name": "X-Cart-Token",
         "description": "Opaque cart capability implemented by the Phase 1 backend; production persistence and deployment composition remain pending"
+      },
+      "guestSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Guest-Session",
+        "description": "Secure opaque guest-session credential resolved by trusted authentication middleware"
+      },
+      "customerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticated customer credential resolved by trusted authentication middleware"
       },
       "orderAccess": {
         "type": "apiKey",

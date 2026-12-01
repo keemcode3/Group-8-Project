@@ -15,7 +15,8 @@
         "backend/retrobites/adapters/in_memory.py",
         "backend/retrobites/services/__init__.py",
         "backend/retrobites/services/cart.py",
-        "tests/backend/test_phase1.py"
+        "tests/backend/test_phase1.py",
+        "tests/backend/test_order_processing.py"
       ],
       "frontendFiles": [],
       "fixtures": []
@@ -61,7 +62,67 @@
       "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/validation.py"],
       "frontendFiles": [],
       "fixtures": []
+    },
+    {
+      "operationId": "menu_list",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "menu_availability",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "fulfillment_validate",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/config.py", "backend/retrobites/services/fulfillment.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "checkout_create",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/models.py", "backend/retrobites/ports.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "orders_history",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "payment_get",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "payment_retry",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "order_confirmation",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "order_tracking",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "order_cancel",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "staff_orders",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
+    },
+    {
+      "operationId": "staff_status",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/orders.py"],
+      "frontendFiles": [], "fixtures": []
     }
   ],
-  "note": "Phase 1 backend bindings are partial because production persistence, deployment composition and frontend consumers are not yet available. In-memory adapters are test/development only."
+  "note": "Backend bindings are partial because production authentication, PostgreSQL/payment adapters, deployment composition and frontend consumers are unavailable. In-memory and mock adapters are test/development only."
 }

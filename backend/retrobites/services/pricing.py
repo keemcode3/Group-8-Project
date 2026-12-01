@@ -19,7 +19,11 @@ class PricingService:
                 raise ValidationFailed("A cart item is unavailable")
             if menu_item.price.currency != self.config.currency:
                 raise ValidationFailed("Menu currency does not match pricing configuration")
-            subtotal += menu_item.price.amount * cart_item.quantity
+            options = {option.id: option for option in menu_item.customizations}
+            if any(option_id not in menu_item.option_ids for option_id in cart_item.option_ids):
+                raise ValidationFailed("Selected customization is unavailable")
+            adjustment = sum(options[option_id].price_adjustment.amount for option_id in cart_item.option_ids if option_id in options)
+            subtotal += (menu_item.price.amount + adjustment) * cart_item.quantity
 
         discount = min(self.config.discount_amount, subtotal)
         taxable = subtotal - discount

@@ -5,13 +5,15 @@ from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Callable
 
-from .config import PricingConfig
-from .controllers import CartController, PricingController
+from .config import OperationsConfig, PricingConfig, SecurityConfig
+from .controllers import CartController, CheckoutController, FulfillmentController, MenuController, OrderController, PricingController
 from .errors import BackendError, InvalidRequest, NotFound
-from .ports import CartRepository, MenuRepository
+from .ports import Authenticator, CartRepository, MenuRepository, OrderRepository, PaymentGateway
 from .services.cart import CartService
 from .services.pricing import PricingService
 from .services.validation import OrderValidationService
+from .services.fulfillment import FulfillmentService
+from .services.orders import CheckoutService, OrderService
 
 
 Handler = Callable[[dict], tuple[int, dict]]
@@ -25,8 +27,20 @@ class Route:
 
 
 class RetroBitesApp:
-    def __init__(self, cart_controller: CartController, pricing_controller: PricingController):
+    def __init__(
+        self,
+        authenticator: Authenticator,
+        menu_controller: MenuController,
+        cart_controller: CartController,
+        pricing_controller: PricingController,
+        fulfillment_controller: FulfillmentController,
+        checkout_controller: CheckoutController,
+        order_controller: OrderController,
+    ):
+        self.authenticator = authenticator
         self.routes = [
+            Route("GET", re.compile(r"^/api/menu$"), menu_controller.list),
+            Route("GET", re.compile(r"^/api/menu/items/(?P<itemId>[^/]+)/availability$"), menu_controller.availability),
             Route("POST", re.compile(r"^/api/carts$"), cart_controller.create),
             Route("GET", re.compile(r"^/api/carts/(?P<cartId>[^/]+)$"), cart_controller.get),
             Route("POST", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items$"), cart_controller.add),
@@ -34,6 +48,16 @@ class RetroBitesApp:
             Route("DELETE", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items/(?P<itemId>[^/]+)$"), cart_controller.remove),
             Route("POST", re.compile(r"^/api/pricing/quote$"), pricing_controller.quote),
             Route("POST", re.compile(r"^/api/orders/validate$"), pricing_controller.validate),
+            Route("POST", re.compile(r"^/api/fulfillment/validate$"), fulfillment_controller.validate),
+            Route("POST", re.compile(r"^/api/checkout$"), checkout_controller.create),
+            Route("GET", re.compile(r"^/api/orders$"), order_controller.history),
+            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment$"), order_controller.payment),
+            Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment/retry$"), order_controller.retry_payment),
+            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/confirmation$"), order_controller.get),
+            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/tracking$"), order_controller.tracking),
+            Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/cancel$"), order_controller.cancel),
+            Route("GET", re.compile(r"^/api/staff/orders$"), order_controller.staff_list),
+            Route("PATCH", re.compile(r"^/api/staff/orders/(?P<orderId>[^/]+)/status$"), order_controller.staff_status),
         ]
 
     def __call__(self, environ: dict, start_response: Callable) -> list[bytes]:
@@ -46,6 +70,9 @@ class RetroBitesApp:
                 "params": params,
                 "body": self._read_json(environ),
                 "cart_token": environ.get("HTTP_X_CART_TOKEN"),
+                "order_token": environ.get("HTTP_X_ORDER_TOKEN"),
+                "idempotency_key": environ.get("HTTP_IDEMPOTENCY_KEY"),
+                "auth": self.authenticator.authenticate(environ),
                 "request_id": request_id,
             }
             status, payload = route.handler(request)
@@ -86,12 +113,40 @@ class RetroBitesApp:
         return value
 
 
-def create_app(*, menu_repository: MenuRepository, cart_repository: CartRepository, pricing_config: PricingConfig) -> RetroBitesApp:
+def create_app(
+    *,
+    menu_repository: MenuRepository,
+    cart_repository: CartRepository,
+    order_repository: OrderRepository,
+    payment_gateway: PaymentGateway,
+    authenticator: Authenticator,
+    pricing_config: PricingConfig,
+    operations_config: OperationsConfig,
+    security_config: SecurityConfig,
+) -> RetroBitesApp:
     """Build the app from explicit ports; production must supply real adapters."""
 
     cart_service = CartService(cart_repository, menu_repository)
     validation_service = OrderValidationService(menu_repository)
+    pricing_service = PricingService(menu_repository, pricing_config)
+    fulfillment_service = FulfillmentService(pricing_config, operations_config)
+    order_service = OrderService(order_repository, payment_gateway)
     return RetroBitesApp(
+        authenticator,
+        MenuController(menu_repository),
         CartController(cart_service),
-        PricingController(cart_service, PricingService(menu_repository, pricing_config), validation_service),
+        PricingController(cart_service, pricing_service, validation_service),
+        FulfillmentController(fulfillment_service),
+        CheckoutController(
+            CheckoutService(
+                cart_service,
+                pricing_service,
+                validation_service,
+                fulfillment_service,
+                order_repository,
+                payment_gateway,
+                security_config.order_token_secret,
+            )
+        ),
+        OrderController(order_service),
     )

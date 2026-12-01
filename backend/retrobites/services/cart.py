@@ -4,7 +4,7 @@ import secrets
 import uuid
 
 from ..errors import Forbidden, InvalidRequest, NotFound, Unauthorized, ValidationFailed
-from ..models import Cart, CartItem
+from ..models import Cart, CartItem, OwnerRef
 from ..ports import CartRepository, MenuRepository
 
 
@@ -13,24 +13,26 @@ class CartService:
         self.carts = carts
         self.menu = menu
 
-    def create(self) -> tuple[Cart, str]:
+    def create(self, owner: OwnerRef) -> tuple[Cart, str]:
         token = secrets.token_urlsafe(32)
-        cart = Cart(id=str(uuid.uuid4()), access_token_hash=self._hash(token))
-        self.carts.create(cart)
+        cart = Cart(id=str(uuid.uuid4()), access_token_hash=self._hash(token), owner=owner)
+        self.carts.create(cart, owner)
         return cart, token
 
-    def get_authorized(self, cart_id: str, token: str | None) -> Cart:
-        cart = self.carts.get(cart_id)
+    def get_authorized(self, cart_id: str, token: str | None, owner: OwnerRef) -> Cart:
+        cart = self.carts.get_by_public_id(cart_id)
         if cart is None:
             raise NotFound("Cart not found")
+        if cart.owner != owner:
+            raise Forbidden("Cart belongs to a different customer or guest session")
         if not token:
             raise Unauthorized("Cart access token is required")
         if not hmac.compare_digest(cart.access_token_hash, self._hash(token)):
             raise Forbidden("Cart access token is invalid")
         return cart
 
-    def add_item(self, cart_id: str, token: str | None, payload: dict) -> Cart:
-        cart = self.get_authorized(cart_id, token)
+    def add_item(self, cart_id: str, token: str | None, owner: OwnerRef, payload: dict) -> Cart:
+        cart = self.get_authorized(cart_id, token, owner)
         menu_item_id = self._required_string(payload, "menuItemId")
         quantity = self._quantity(payload.get("quantity"))
         option_ids = self._options(payload.get("optionIds", []))
@@ -45,8 +47,8 @@ class CartService:
         )
         return self._save(cart, cart.items + (item,))
 
-    def update_quantity(self, cart_id: str, item_id: str, token: str | None, quantity: object) -> Cart:
-        cart = self.get_authorized(cart_id, token)
+    def update_quantity(self, cart_id: str, item_id: str, token: str | None, owner: OwnerRef, quantity: object) -> Cart:
+        cart = self.get_authorized(cart_id, token, owner)
         quantity = self._quantity(quantity)
         found = False
         updated = []
@@ -60,20 +62,20 @@ class CartService:
             raise NotFound("Cart item not found")
         return self._save(cart, tuple(updated))
 
-    def remove_item(self, cart_id: str, item_id: str, token: str | None) -> Cart:
-        cart = self.get_authorized(cart_id, token)
+    def remove_item(self, cart_id: str, item_id: str, token: str | None, owner: OwnerRef) -> Cart:
+        cart = self.get_authorized(cart_id, token, owner)
         updated = tuple(item for item in cart.items if item.id != item_id)
         if len(updated) == len(cart.items):
             raise NotFound("Cart item not found")
         return self._save(cart, updated)
 
-    def clear(self, cart_id: str, token: str | None) -> Cart:
-        cart = self.get_authorized(cart_id, token)
+    def clear(self, cart_id: str, token: str | None, owner: OwnerRef) -> Cart:
+        cart = self.get_authorized(cart_id, token, owner)
         return self._save(cart, ())
 
     def _save(self, cart: Cart, items: tuple[CartItem, ...]) -> Cart:
         updated = cart.with_items(items)
-        self.carts.save(updated, cart.revision)
+        self.carts.save_by_public_id(updated, cart.revision)
         return updated
 
     def _validate_menu_selection(self, menu_item_id: str, option_ids: tuple[str, ...]) -> None:
@@ -95,8 +97,8 @@ class CartService:
 
     @staticmethod
     def _quantity(value: object) -> int:
-        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            raise InvalidRequest("quantity must be a positive integer")
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 99:
+            raise InvalidRequest("quantity must be an integer between 1 and 99")
         return value
 
     @staticmethod
@@ -111,7 +113,7 @@ class CartService:
     def _instructions(value: object) -> str | None:
         if value is None:
             return None
-        if not isinstance(value, str) or len(value.strip()) > 500:
+        if not isinstance(value, str) or len(value) > 500:
             raise InvalidRequest("specialInstructions must be a string of at most 500 characters")
         return value.strip() or None
 

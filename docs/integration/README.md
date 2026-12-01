@@ -1,13 +1,15 @@
 # RetroBites API integration agent
 
-## Current Phase 1 backend
+## Current backend
 
 The repository now contains a dependency-free Python modular backend under
-`backend/`. Cart creation/retrieval/mutation, authoritative integer-money pricing,
-and initial order-input validation have route and business-logic implementations.
-Their contract status is `partial`: production menu/cart persistence adapters,
-deployment composition, approved pricing policy values, and frontend consumers do
-not exist. The in-memory adapters are explicitly test/development only. See
+`backend/`. Cart ownership/mutation, authoritative integer-money pricing, order
+validation, atomic idempotent checkout reservation, mocked payment orchestration,
+fulfillment estimates, order ownership, cancellation, staff authorization hooks,
+and status transitions have route and business-logic implementations. Their
+contract status is `partial`: production authentication, PostgreSQL/payment
+adapters, deployment composition, approved policy, and frontend consumers do not
+exist. In-memory and mock adapters are explicitly test/development only. See
 `backend/README.md` and `docs/integration/KNOWN_GAPS.md` for current boundaries.
 
 This is a persistent Codex workflow plus deterministic review tooling, not an
@@ -39,8 +41,8 @@ target its default branch. Consult the PR for the actual publication outcome.
 
 ## Contract source of truth
 
-`contracts/openapi.json` is OpenAPI 3.1.0 JSON. All 18 initial operations are
-**proposed** from the team's requested functionality, not operational APIs.
+`contracts/openapi.json` is OpenAPI 3.1.0 JSON. The 18 initial operations plus two
+additive operations are tracked individually as partial or proposed.
 Every operation declares its path, method, purpose, path/query/header parameters,
 JSON bodies and types, authentication proposal, success/error codes,
 `x-implementation-status`, and frontend/backend/database dependencies.
