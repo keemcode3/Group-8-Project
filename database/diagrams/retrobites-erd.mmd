@@ -1,0 +1,159 @@
+erDiagram
+    APP_USERS ||--o{ USER_ROLES : assigned
+    APP_ROLES ||--o{ USER_ROLES : grants
+    APP_USERS ||--o{ CUSTOMER_ADDRESSES : saves
+    APP_USERS o|--o{ CARTS : owns
+    GUEST_SESSIONS o|--o{ CARTS : owns
+    MENU_CATEGORIES ||--o{ MENU_ITEMS : groups
+    MENU_ITEMS ||--o{ MENU_ITEM_OPTIONS : offers
+    CARTS ||--o{ CART_ITEMS : contains
+    MENU_ITEMS ||--o{ CART_ITEMS : selected
+    CART_ITEMS ||--o{ CART_ITEM_OPTIONS : selects
+    MENU_ITEM_OPTIONS ||--o{ CART_ITEM_OPTIONS : selected_option
+    APP_USERS o|--o{ CUSTOMER_ORDERS : places
+    GUEST_SESSIONS o|--o{ CUSTOMER_ORDERS : guest_session
+    CARTS o|--o| CUSTOMER_ORDERS : converts_to
+    CUSTOMER_ADDRESSES o|--o{ CUSTOMER_ORDERS : source_address
+    CUSTOMER_ORDERS ||--|{ ORDER_ITEMS : contains
+    MENU_ITEMS o|--o{ ORDER_ITEMS : historical_source
+    ORDER_ITEMS ||--o{ ORDER_ITEM_OPTIONS : snapshots
+    CUSTOMER_ORDERS ||--o{ PAYMENTS : has_attempts
+    CUSTOMER_ORDERS ||--|{ ORDER_STATUS_HISTORY : records
+    APP_USERS o|--o{ ORDER_STATUS_HISTORY : changes
+    PAYMENTS ||--o{ PAYMENT_EVENTS : receives
+
+    APP_USERS {
+        integer user_id PK
+        text email UK
+        text password_hash
+        text full_name
+        text phone
+        boolean is_active
+        timestamptz created_at
+    }
+    APP_ROLES {
+        integer role_id PK
+        text role_name UK
+    }
+    USER_ROLES {
+        integer user_id PK,FK
+        integer role_id PK,FK
+        timestamptz assigned_at
+    }
+    GUEST_SESSIONS {
+        integer guest_session_id PK
+        text token_hash UK
+        text contact_name
+        text contact_email
+        text contact_phone
+        timestamptz expires_at
+    }
+    CUSTOMER_ADDRESSES {
+        integer address_id PK
+        integer user_id FK
+        text line1
+        text line2
+        text city
+        text region
+        text postal_code
+        text country
+    }
+    MENU_CATEGORIES {
+        integer category_id PK
+        text public_id UK
+        text name UK
+        integer display_order
+        boolean is_active
+    }
+    MENU_ITEMS {
+        integer menu_item_id PK
+        text public_id UK
+        integer category_id FK
+        text name
+        integer price_cents
+        char currency
+        boolean is_available
+    }
+    MENU_ITEM_OPTIONS {
+        integer option_id PK
+        text public_id UK
+        integer menu_item_id FK
+        text name
+        integer price_delta_cents
+        boolean is_available
+    }
+    CARTS {
+        integer cart_id PK
+        text public_id UK
+        integer user_id FK
+        integer guest_session_id FK
+        text status
+        integer revision
+        timestamptz expires_at
+    }
+    CART_ITEMS {
+        integer cart_item_id PK
+        text public_id UK
+        integer cart_id FK
+        integer menu_item_id FK
+        integer quantity
+        text special_instructions
+    }
+    CART_ITEM_OPTIONS {
+        integer cart_item_id PK,FK
+        integer option_id PK,FK
+    }
+    CUSTOMER_ORDERS {
+        integer order_id PK
+        text public_id UK
+        integer user_id FK
+        integer guest_session_id FK
+        integer cart_id FK,UK
+        integer source_address_id FK
+        text idempotency_key UK
+        text status
+        text fulfillment_type
+        integer total_cents
+        timestamptz estimated_ready_at
+        timestamptz estimated_delivery_at
+    }
+    ORDER_ITEMS {
+        integer order_item_id PK
+        text public_id UK
+        integer order_id FK
+        integer menu_item_id FK
+        text item_name_snapshot
+        integer unit_price_cents
+        integer quantity
+    }
+    ORDER_ITEM_OPTIONS {
+        integer order_item_option_id PK
+        integer order_item_id FK
+        text option_name_snapshot
+        integer price_delta_cents
+    }
+    PAYMENTS {
+        integer payment_id PK
+        integer order_id FK
+        text provider
+        text provider_reference
+        text status
+        integer amount_cents
+        char currency
+    }
+    ORDER_STATUS_HISTORY {
+        integer history_id PK
+        integer order_id FK
+        text from_status
+        text to_status
+        integer changed_by_user_id FK
+        timestamptz changed_at
+    }
+    PAYMENT_EVENTS {
+        integer payment_event_id PK
+        integer payment_id FK
+        text provider
+        text event_reference
+        text resulting_status
+        timestamptz received_at
+    }

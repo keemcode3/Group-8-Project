@@ -1,0 +1,44 @@
+# RetroBites database
+
+Phase 2 schema target: PostgreSQL 19.x. The local client reports PostgreSQL
+19.0. The terminal could not confirm the server version, so check it in pgAdmin
+with `SELECT version();` before applying the script. The user reports the local
+database `retrobites` already exists.
+
+## Files
+
+- `diagrams/retrobites-erd.mmd` — entity relationship diagram in Mermaid syntax.
+- `sql/001_create_schema.sql` — initial tables, keys, constraints and indexes.
+- `sql/002_seed_reference_data.sql` — synthetic roles, categories, menu items and options.
+- `sql/003_seed_sample_data.sql` — synthetic registered/guest carts and a mock-paid order.
+- `sql/900_test_queries.sql` — read-only checks and rollback/constraint probes.
+- `docs/INTEGRATION.md` — execution, API mapping, and known contract gaps.
+- `docs/DATA_ACCESS.md` — backend query/transaction operations.
+
+Run the schema only against a fresh `retrobites` development database. The script
+creates tables in PostgreSQL's `public` schema inside a transaction. It is not a
+migration, does not drop data, and is not safe to re-run after successful
+creation. Do not run it in production.
+
+The schema uses integer generated identity primary keys. Serialize IDs as strings
+where the OpenAPI contract expects `type: string`. All monetary columns are
+nonnegative integer cents with `USD` currency checks. Account password hashes and
+guest/order capability token hashes are stored; plaintext passwords/tokens,
+payment card numbers, CVVs, and secrets are not.
+
+## Local configuration safety
+
+Keep connection credentials in a local ignored `.env` or user environment, not
+SQL, source control, screenshots, or checked-in examples. No credentials are
+needed to execute this schema in pgAdmin's Query Tool. Grant the backend role only
+the privileges it needs after the team selects a runtime and deployment model.
+
+This is a proposed application schema aligned to the current proposed contract.
+No application database adapter or production API exists yet.
+
+## Phase 3 execution order
+
+On a fresh development database, apply `001_create_schema.sql`, then
+`002_seed_reference_data.sql`, then `003_seed_sample_data.sql`. Run
+`900_test_queries.sql` last. The seed scripts are development fixtures and are
+not a production migration strategy.
