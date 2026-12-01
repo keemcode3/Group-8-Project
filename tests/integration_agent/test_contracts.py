@@ -1,4 +1,4 @@
-"""Toolkit/fixture tests only. No RetroBites application is implemented."""
+"""API contract and integration-tooling tests."""
 import copy
 import importlib.util
 import json
@@ -23,9 +23,19 @@ class ContractTests(unittest.TestCase):
     def test_contract_has_no_local_structure_or_reference_errors(self):
         self.assertEqual([], check.contract_errors(self.spec))
 
-    def test_every_initial_operation_is_truthfully_proposed(self):
-        self.assertEqual(18, len(check.operations(self.spec)))
-        self.assertTrue(all(op['x-implementation-status'] == 'proposed' for op in check.operations(self.spec).values()))
+    def test_phase_one_operations_are_partial_and_remaining_operations_are_proposed(self):
+        operations = check.operations(self.spec)
+        self.assertEqual(18, len(operations))
+        partial = {
+            op["operationId"]
+            for op in operations.values()
+            if op["x-implementation-status"] == "partial"
+        }
+        self.assertEqual(
+            {"cart_create", "cart_get", "cart_add", "cart_update", "cart_remove", "pricing_quote", "order_validate"},
+            partial,
+        )
+        self.assertTrue(all(op["x-implementation-status"] in {"partial", "proposed"} for op in operations.values()))
 
     def test_missing_parameter_is_rejected(self):
         self.spec['paths']['/api/carts/{cartId}']['get']['parameters'] = []

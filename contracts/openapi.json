@@ -171,18 +171,18 @@
     "/api/carts": {
       "post": {
         "operationId": "cart_create",
-        "summary": "Create an anonymous cart and return its proposed access credential",
-        "description": "Create an anonymous cart and return its proposed access credential. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "summary": "Create an anonymous cart and return its access credential",
+        "description": "Create an anonymous cart and return its opaque access credential. Backend logic exists; production persistence and a frontend consumer are pending.",
         "tags": [
           "cart"
         ],
         "security": [],
-        "x-authentication": "Public proposed endpoint",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Public endpoint",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 route and business logic exist; production composition remains pending",
+          "database": "Implement the CartRepository port; schema remains database-team owned"
         },
         "responses": {
           "201": {
@@ -242,7 +242,7 @@
       "get": {
         "operationId": "cart_get",
         "summary": "Retrieve the current cart",
-        "description": "Retrieve the current cart. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Retrieve a cart after validating its opaque access credential. Backend logic exists; production persistence and a frontend consumer are pending.",
         "tags": [
           "cart"
         ],
@@ -251,12 +251,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 route, capability check and business logic exist; production composition remains pending",
+          "database": "Implement the CartRepository port; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -358,7 +358,7 @@
       "post": {
         "operationId": "cart_add",
         "summary": "Add an approved menu item and selected options",
-        "description": "Add an approved menu item and selected options. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Add an available menu item with validated options and optional special instructions. Backend logic exists; production persistence and a frontend consumer are pending.",
         "tags": [
           "cart"
         ],
@@ -367,12 +367,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 route and authoritative menu validation exist; production composition remains pending",
+          "database": "Implement the MenuRepository and CartRepository ports; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -484,7 +484,7 @@
       "patch": {
         "operationId": "cart_update",
         "summary": "Update a cart item quantity",
-        "description": "Update a cart item quantity. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Update a cart item quantity. Backend logic exists; production persistence and a frontend consumer are pending.",
         "tags": [
           "cart"
         ],
@@ -493,12 +493,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 route and quantity validation exist; production composition remains pending",
+          "database": "Implement the CartRepository port with optimistic revision checks; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -618,7 +618,7 @@
       "delete": {
         "operationId": "cart_remove",
         "summary": "Remove a cart item",
-        "description": "Remove a cart item. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Remove a cart item. Backend logic exists; production persistence and a frontend consumer are pending.",
         "tags": [
           "cart"
         ],
@@ -627,12 +627,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 route and business logic exist; production composition remains pending",
+          "database": "Implement the CartRepository port with optimistic revision checks; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -744,7 +744,7 @@
       "post": {
         "operationId": "pricing_quote",
         "summary": "Calculate a provisional server-authoritative order total",
-        "description": "Calculate a provisional server-authoritative order total. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Calculate a provisional server-authoritative total from current menu prices and configured integer-money rules. Production policy values, persistence and a frontend consumer are pending.",
         "tags": [
           "pricing"
         ],
@@ -753,12 +753,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 integer-money pricing exists; production policy values and composition remain pending",
+          "database": "Implement the MenuRepository and CartRepository ports; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -848,7 +848,7 @@
       "post": {
         "operationId": "order_validate",
         "summary": "Validate a proposed order without placing or charging it",
-        "description": "Validate a proposed order without placing or charging it. Proposed design only; no route, business logic, database adapter or frontend consumer exists.",
+        "description": "Validate cart revision, availability, customizations and fulfillment shape without placing or charging an order. Customer and checkout validation remain later-phase work.",
         "tags": [
           "order"
         ],
@@ -857,12 +857,12 @@
             "cartAccess": []
           }
         ],
-        "x-authentication": "Proposed cart authentication; mechanism and authorization policy require affected-developer agreement",
-        "x-implementation-status": "proposed",
+        "x-authentication": "Opaque X-Cart-Token checked against a stored SHA-256 digest",
+        "x-implementation-status": "partial",
         "x-dependencies": {
           "frontend": "Implement the approved consumer and loading/error states; no consumer exists",
-          "backend": "Implement and test this route and its business rules; no provider exists",
-          "database": "Provide agreed persistence/read interfaces; schema remains database-team owned"
+          "backend": "Phase 1 cart/order-input validation exists; customer and checkout validation remain later-phase work",
+          "database": "Implement the MenuRepository and CartRepository ports; schema remains database-team owned"
         },
         "responses": {
           "200": {
@@ -2081,6 +2081,10 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "specialInstructions": {
+            "type": "string",
+            "maxLength": 500
           }
         },
         "required": [
@@ -2110,6 +2114,10 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "specialInstructions": {
+            "type": "string",
+            "maxLength": 500
           }
         },
         "required": [
@@ -2633,7 +2641,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-Cart-Token",
-        "description": "Proposed opaque cart capability; not implemented"
+        "description": "Opaque cart capability implemented by the Phase 1 backend; production persistence and deployment composition remain pending"
       },
       "orderAccess": {
         "type": "apiKey",

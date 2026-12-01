@@ -1,5 +1,15 @@
 # RetroBites API integration agent
 
+## Current Phase 1 backend
+
+The repository now contains a dependency-free Python modular backend under
+`backend/`. Cart creation/retrieval/mutation, authoritative integer-money pricing,
+and initial order-input validation have route and business-logic implementations.
+Their contract status is `partial`: production menu/cart persistence adapters,
+deployment composition, approved pricing policy values, and frontend consumers do
+not exist. The in-memory adapters are explicitly test/development only. See
+`backend/README.md` and `docs/integration/KNOWN_GAPS.md` for current boundaries.
+
 This is a persistent Codex workflow plus deterministic review tooling, not an
 always-running AI service. `AGENTS.md` supplies repository instructions;
 `.agents/skills/retrobites-api-integration/SKILL.md` supplies the reusable skill.

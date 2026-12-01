@@ -1,5 +1,67 @@
 {
   "version": 1,
-  "bindings": [],
-  "note": "No application code exists. Add operationId, backendFiles, frontendFiles and fixtures entries as implementations arrive. Each fixture has side (request or response), value, and response status when applicable. Paths are repository-relative."
+  "bindings": [
+    {
+      "operationId": "cart_create",
+      "backendFiles": [
+        "backend/__init__.py",
+        "backend/retrobites/__init__.py",
+        "backend/retrobites/app.py",
+        "backend/retrobites/controllers.py",
+        "backend/retrobites/errors.py",
+        "backend/retrobites/models.py",
+        "backend/retrobites/ports.py",
+        "backend/retrobites/adapters/__init__.py",
+        "backend/retrobites/adapters/in_memory.py",
+        "backend/retrobites/services/__init__.py",
+        "backend/retrobites/services/cart.py",
+        "tests/backend/test_phase1.py"
+      ],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "cart_get",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/cart.py"],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "cart_add",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/cart.py"],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "cart_update",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/cart.py"],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "cart_remove",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/cart.py"],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "pricing_quote",
+      "backendFiles": [
+        "backend/retrobites/app.py",
+        "backend/retrobites/config.py",
+        "backend/retrobites/controllers.py",
+        "backend/retrobites/services/pricing.py",
+        "backend/retrobites/services/validation.py"
+      ],
+      "frontendFiles": [],
+      "fixtures": []
+    },
+    {
+      "operationId": "order_validate",
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/services/validation.py"],
+      "frontendFiles": [],
+      "fixtures": []
+    }
+  ],
+  "note": "Phase 1 backend bindings are partial because production persistence, deployment composition and frontend consumers are not yet available. In-memory adapters are test/development only."
 }

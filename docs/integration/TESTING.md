@@ -7,6 +7,7 @@ library. Complete OpenAPI validation requires the listed development dependency.
 ```text
 python -m pip install -r tools/integration/requirements.txt
 python -m openapi_spec_validator contracts/openapi.json
+python -m unittest discover -s tests/backend -v
 python -m unittest discover -s tests/integration_agent -v
 python tools/integration/check.py
 python tools/integration/check.py --base BASE_COMMIT_SHA
@@ -20,6 +21,10 @@ published as CI artifacts; check step outcomes for actual validation/test result
 
 ## Current verification levels
 
+- **Phase 1 backend tests:** unit tests cover cart mutation, authoritative pricing,
+  validation and access control; mocked WSGI tests exercise the cart, quote and
+  validation routes with in-memory ports. They do not prove database integration
+  or a deployed HTTP service.
 - **Toolkit tests:** contract structure, references, metadata, path parameters,
   schema mismatch detection, money types, payloads, bindings, literal URL/method
   detection, changed-operation mapping and conservative breaking-change checks.
