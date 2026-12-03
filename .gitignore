@@ -9,3 +9,23 @@ test-results.txt
 .env.*
 !.env.example
 live-menu-response.json
+
+# Local environments, editor configuration and connection diagnostics.
+venv/
+env/
+.envrc
+.vscode/
+/test_connection.py
+*.py[cod]
+
+# Temporary verification output; retain source tests and documented reports.
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+junit*.xml
+*.log
+*.tmp
+test-output*.txt
+test-results*.txt
+live-*-response.json

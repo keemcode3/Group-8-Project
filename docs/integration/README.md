@@ -1,5 +1,15 @@
 # RetroBites API integration agent
 
+## Current college-project demo
+
+The complete MVP entry point is `python -m backend.retrobites.demo_app`: Neon
+menu/cart/order storage, totals, simulated payment and confirmation. Use the
+[consolidated startup, frontend API and manual verification guide](MVP_GUIDE.md).
+The [MVP report](MVP_REPORT.md) distinguishes offline tests from pending manual
+Neon evidence. The older production-readiness discussion below is historical;
+production infrastructure, advanced authentication and real payments are outside
+the class-project scope.
+
 ## Current backend
 
 The repository now contains a dependency-free Python modular backend under

@@ -1,5 +1,13 @@
 # Known gaps and pending dependencies
 
+The current class-project MVP is documented in [MVP_GUIDE.md](MVP_GUIDE.md) and
+[MVP_REPORT.md](MVP_REPORT.md). PostgreSQL menu/cart/checkout/confirmation adapters
+and a simulated payment flow now exist. The historical production gap list below
+does not define college-project acceptance: real payments, advanced auth and
+production infrastructure are explicitly out of scope. The user confirmed successful
+manual Neon end-to-end verification; backend MVP development is complete. Frontend
+UI wiring remains with the frontend developer using MVP_GUIDE.md.
+
 | Severity | Layer/owner | Evidence / gap | Next action |
 |---|---|---|---|
 | Medium | Project/team | Dependency-free Python WSGI is implemented; the deployment/runtime stack is not selected | Agree production server and deployment composition without rewriting domain services |

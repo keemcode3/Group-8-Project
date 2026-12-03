@@ -50,19 +50,27 @@ class RetroBitesApp:
             Route("POST", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items$"), cart_controller.add),
             Route("PATCH", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items/(?P<itemId>[^/]+)$"), cart_controller.update),
             Route("DELETE", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items/(?P<itemId>[^/]+)$"), cart_controller.remove),
-            Route("POST", re.compile(r"^/api/pricing/quote$"), pricing_controller.quote),
-            Route("POST", re.compile(r"^/api/orders/validate$"), pricing_controller.validate),
-            Route("POST", re.compile(r"^/api/fulfillment/validate$"), fulfillment_controller.validate),
-            Route("POST", re.compile(r"^/api/checkout$"), checkout_controller.create),
-            Route("GET", re.compile(r"^/api/orders$"), order_controller.history),
-            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment$"), order_controller.payment),
-            Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment/retry$"), order_controller.retry_payment),
-            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/confirmation$"), order_controller.get),
-            Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/tracking$"), order_controller.tracking),
-            Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/cancel$"), order_controller.cancel),
-            Route("GET", re.compile(r"^/api/staff/orders$"), order_controller.staff_list),
-            Route("PATCH", re.compile(r"^/api/staff/orders/(?P<orderId>[^/]+)/status$"), order_controller.staff_status),
         ]
+        if pricing_controller is not None:
+            self.routes += [
+                Route("POST", re.compile(r"^/api/pricing/quote$"), pricing_controller.quote),
+                Route("POST", re.compile(r"^/api/orders/validate$"), pricing_controller.validate),
+            ]
+        if fulfillment_controller is not None:
+            self.routes += [Route("POST", re.compile(r"^/api/fulfillment/validate$"), fulfillment_controller.validate)]
+        if checkout_controller is not None:
+            self.routes += [Route("POST", re.compile(r"^/api/checkout$"), checkout_controller.create)]
+        if order_controller is not None:
+            self.routes += [
+                Route("GET", re.compile(r"^/api/orders$"), order_controller.history),
+                Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment$"), order_controller.payment),
+                Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/payment/retry$"), order_controller.retry_payment),
+                Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/confirmation$"), order_controller.get),
+                Route("GET", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/tracking$"), order_controller.tracking),
+                Route("POST", re.compile(r"^/api/orders/(?P<orderId>[^/]+)/cancel$"), order_controller.cancel),
+                Route("GET", re.compile(r"^/api/staff/orders$"), order_controller.staff_list),
+                Route("PATCH", re.compile(r"^/api/staff/orders/(?P<orderId>[^/]+)/status$"), order_controller.staff_status),
+            ]
 
     def __call__(self, environ: dict, start_response: Callable) -> list[bytes]:
         request_id = str(uuid.uuid4())

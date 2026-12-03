@@ -1,5 +1,34 @@
 # RetroBites backend
 
+## Complete class-project MVP
+
+Use `python -m backend.retrobites.demo_app` for the complete Neon-backed menu,
+shopping cart, totals, checkout and order confirmation flow. Payment is always
+simulated; no payment provider or card data is involved. Existing menu/cart entry
+points remain available. The demo creates/reuses one synthetic guest session and
+uses the existing database schema through 005 without applying migrations.
+
+Start here: [one consolidated PowerShell and frontend API guide](../docs/integration/MVP_GUIDE.md).
+It includes environment variables, essential tests, one manual HTTP/Neon end-to-end
+command and frontend example requests. Only DATABASE_URL is required. The demo's
+default frontend origin is http://localhost:5173; configure
+RETROBITES_FRONTEND_ORIGIN if the frontend uses another host/port.
+
+## Neon persistent carts (Phase 2)
+
+Run `python -m backend.retrobites.cart_app` with `DATABASE_URL` (or
+`RETROBITES_DATABASE_URL`) and Psycopg installed. This separate composition
+preserves the Phase 1 menu-only entry point and enables persistent cart CRUD,
+pricing quote and existing order validation, with no checkout/payment routes or
+mock fallback. It requires existing schema 001 + 004; it never runs migrations.
+Guest tokens are checked against existing unexpired database sessions. Production
+customer authentication must be injected; an explicitly enabled local customer
+mapping exists only for manual testing. Cart credentials persist as digests.
+
+See [manual PowerShell verification](../docs/integration/NEON_CART_VERIFICATION.md)
+for setup, the write-test opt-in, fixture behavior, both ownership modes, server
+startup and an HTTP restart check. Live tests are not run by Codex.
+
 ## Neon menu only (Phase 1)
 
 Install `backend/requirements-postgres.txt` in your Python environment. Set
