@@ -158,6 +158,21 @@ The local database is reported by the user to exist, but its server version and
 schema state are not evidenced from this terminal. No payment provider or customer
 data was used.
 
+## Phase 2 database-only verification
+
+`sql/902_cart_database_verification.sql` is the database-owned cart check. It
+verifies exactly-one-owner rows, customization relationships and prices,
+special-instruction length enforcement, revision rollback, and the row-lock
+procedure for two Neon SQL Editor sessions. It must run only on an isolated test
+branch. The backend developer's Python repositories remain outside database
+ownership and the overlapping local commits are preserved for comparison.
+
+Database incompatibilities to coordinate: migration 005 must be applied before
+credential-backed cart access; 900 contains write probes despite its read-only
+label; and customization prices are USD cents by convention because the option
+table has no separate currency column. No schema change is proposed in this
+phase.
+
 ## Backend remediation review
 
 The remote backend reference remains `b4dee48`; no database change-request file

@@ -57,6 +57,33 @@ On an existing Phase 3 database, apply only migration 004 before verification.
 The seed scripts are development fixtures and are not a production migration
 strategy.
 
+## Phase 2 cart verification
+
+From PowerShell, with the virtual environment active and a local secret-managed
+Neon URL (never committed), run the existing backend tests:
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests/backend -v
+```
+
+For live cart verification, set `RETROBITES_DATABASE_URL` only in the current
+PowerShell process, then run the opt-in PostgreSQL test module:
+
+```powershell
+$env:RETROBITES_DATABASE_URL = '<Neon development connection string>'
+.venv\Scripts\python.exe -m unittest tests.postgresql.test_cart_repository -v
+Remove-Item Env:RETROBITES_DATABASE_URL
+```
+
+The live test must target an isolated Neon development branch and run migrations
+001 through 005 plus seeds before writing. Never use the production branch for
+cart tests and never save the URL in a committed file.
+
+For database-only checks, execute `sql/902_cart_database_verification.sql` on
+the isolated branch. It verifies owner cardinality, customization joins and
+prices, special-instruction limits, revision rollback, and documents the
+two-session row-lock test. It does not alter the shared schema.
+
 Neon deployment adds `sql/005_neon_backend_compatibility.sql` after migration
 004. On a fresh isolated Neon branch, execute 001, 002, 003, 004, 005, then
 900 in that exact order. Run 901 afterward for read-only Neon verification. On
