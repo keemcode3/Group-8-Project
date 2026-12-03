@@ -21,6 +21,10 @@ SELECT COUNT(*) AS cart_credentials FROM cart_access_credentials;
 SELECT COUNT(*) AS order_credentials FROM order_access_credentials;
 SELECT COUNT(*) AS orders_with_nonnegative_versions
 FROM customer_orders WHERE order_version >= 0;
+SELECT COUNT(*) AS orders_with_source_cart_revision
+FROM customer_orders WHERE source_cart_public_id IS NOT NULL AND source_cart_revision IS NOT NULL;
+SELECT COUNT(*) AS payment_attempt_keys FROM payments WHERE length(attempt_key) > 0;
+SELECT order_status, count(*) FROM customer_orders GROUP BY order_status ORDER BY order_status;
 SELECT indexname FROM pg_indexes WHERE schemaname = 'public'
   AND indexname IN ('customer_orders_user_idempotency_uq', 'customer_orders_guest_idempotency_uq');
 

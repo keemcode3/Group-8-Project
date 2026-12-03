@@ -45,3 +45,8 @@ On a fresh development database, apply `001_create_schema.sql`, then
 On an existing Phase 3 database, apply only migration 004 before verification.
 The seed scripts are development fixtures and are not a production migration
 strategy.
+
+Neon deployment adds `sql/005_neon_backend_compatibility.sql` after migration
+004. On a fresh isolated Neon branch, execute 001, 002, 003, 004, 005, then
+900 in that exact order. On an existing Phase 3 database, execute 004 and 005
+once before 900.

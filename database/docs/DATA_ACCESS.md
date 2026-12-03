@@ -114,6 +114,10 @@ increment `order_version` with an expected-version predicate; a zero-row update
 maps to a stale-write conflict. Idempotency lookup must scope a key to exactly one
 registered user or guest session and compare the stored request fingerprint.
 
+Migration 005 also persists source cart public ID/revision, complete source menu
+and customization public IDs, backend status values, cancellation/audit fields,
+and unique `(order_id, attempt_key)` payment reservations.
+
 The branch still exposes only menu/cart repository protocols. Order, payment,
 credential, and checkout repository methods remain backend-owned interfaces; no
 adapter code was invented for them.

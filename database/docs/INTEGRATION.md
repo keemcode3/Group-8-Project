@@ -214,3 +214,12 @@ visible. Before applying 004 to an existing database, verify that 001–003 have
 already completed. The migration is versioned and is not intended to be run
 twice. Confirm the test notices include duplicate idempotency rejection, no-owner
 rejection, and two-owner rejection; confirm the rollback probe returns zero.
+
+## Neon deployment
+
+Create an isolated Neon development branch/database, open Neon Console → SQL
+Editor, select that branch, and execute 001, 002, 003, 004, 005, then 900 as
+separate statements/files. Never commit a Neon URL, password, pooled connection
+string, or token. Verify `current_database()`, `current_schema()`, `version()`,
+the information-schema table count, menu rows, order statuses, and owner-scoped
+idempotency indexes. Use the isolated branch for destructive probes.
