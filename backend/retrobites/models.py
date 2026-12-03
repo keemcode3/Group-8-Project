@@ -63,6 +63,8 @@ class MenuItem:
     available: bool = True
     option_ids: frozenset[str] = frozenset()
     customizations: tuple[Customization, ...] = ()
+    category_id: str | None = None
+    category_name: str | None = None
 
     def __post_init__(self) -> None:
         if not self.id or not self.name:

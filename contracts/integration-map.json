@@ -65,12 +65,12 @@
     },
     {
       "operationId": "menu_list",
-      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py"],
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py", "backend/retrobites/adapters/postgres.py", "backend/retrobites/menu_app.py", "tests/backend/test_postgres_menu.py", "tests/postgresql/test_live_menu.py"],
       "frontendFiles": [], "fixtures": []
     },
     {
       "operationId": "menu_availability",
-      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py"],
+      "backendFiles": ["backend/retrobites/app.py", "backend/retrobites/controllers.py", "backend/retrobites/ports.py", "backend/retrobites/adapters/postgres.py", "backend/retrobites/menu_app.py", "tests/backend/test_postgres_menu.py", "tests/postgresql/test_live_menu.py"],
       "frontendFiles": [], "fixtures": []
     },
     {

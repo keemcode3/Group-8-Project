@@ -1,5 +1,28 @@
 # RetroBites backend
 
+## Neon menu only (Phase 1)
+
+Install `backend/requirements-postgres.txt` in your Python environment. Set
+`DATABASE_URL` (or `RETROBITES_DATABASE_URL`) through your secret configuration,
+then run `python -m backend.retrobites.menu_app`. The local development server
+listens on 127.0.0.1:8000. For deployment, call
+`backend.retrobites.menu_app.create_menu_app()` from the selected WSGI server.
+Only GET /api/menu and GET /api/menu/items/{itemId}/availability are enabled.
+No in-memory adapters, ordering routes, migrations, or mock fallback are used.
+Database failures return a generic 500 without connection details.
+
+The SQL adapter reads active categories and their items (including unavailable
+items), with all customization options and their availability. Prices and option
+adjustments come from PostgreSQL as integer minor units. Internal keys stay private.
+
+To verify the five expected catalog items without writes, set
+`RETROBITES_LIVE_MENU_TEST=1` and run
+`python -m unittest discover -s tests/postgresql -v` from the repository root.
+The test calls the WSGI API, validates the contract, checks each availability
+endpoint, and saves the successful menu response to ignored `live-menu-response.json`.
+It requires credentials in the same process environment; no dotenv loader is used.
+See `docs/integration/NEON_MENU_REPORT.md` for current verification limits.
+
 The backend is a dependency-free Python modular monolith. It implements cart
 ownership and mutation, authoritative pricing, order validation, atomic checkout
 reservation, payment abstraction, fulfillment estimates, order access, and status

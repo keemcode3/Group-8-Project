@@ -8,3 +8,4 @@ test-results.txt
 .env
 .env.*
 !.env.example
+live-menu-response.json

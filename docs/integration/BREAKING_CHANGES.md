@@ -42,3 +42,12 @@ cart and menu repositories. This is an internal adapter signature change; HTTP
 OpenAPI and SQL are unchanged. Database implementers must adopt the new signature
 and transaction rules in docs/backend/PERSISTENCE_HANDOFF.md. Backend/database
 review of this interface is required before merge; no approval is claimed here.
+# Neon menu Phase 1 contract extension
+
+MenuItem now permits optional `category` (public id/name) and `customizations`
+(public id/name, integer priceAdjustment with currency, availability). Existing
+required fields and route signatures are unchanged. The provider emits
+customizations on all items and category when present. Strict consumers of the
+previous additionalProperties:false schema must update their schema. This shared
+schema change is subject to the conservative CI gate and affected developers'
+PR review before merge; approval is not claimed. No database schema changed.

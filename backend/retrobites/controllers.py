@@ -25,7 +25,11 @@ class MenuController:
 
     @staticmethod
     def _item(item) -> dict:
-        return {"id": item.id, "name": item.name, "price": item.price.to_dict(), "available": item.available}
+        result = {"id": item.id, "name": item.name, "price": item.price.to_dict(), "available": item.available}
+        if item.category_id is not None:
+            result["category"] = {"id": item.category_id, "name": item.category_name}
+        result["customizations"] = [option.to_dict() for option in item.customizations]
+        return result
 
 
 class CartController:

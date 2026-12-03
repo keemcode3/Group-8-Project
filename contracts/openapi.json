@@ -10,7 +10,7 @@
       "get": {
         "operationId": "menu_list",
         "summary": "Retrieve menu items and authoritative display prices",
-        "description": "Retrieve menu items and authoritative display prices through the MenuRepository port. Production PostgreSQL adapter and frontend consumer are pending.",
+        "description": "Read-only PostgreSQL menu adapter and menu-only WSGI composition implemented; live deployment verification and frontend consumer remain pending.",
         "tags": [
           "menu"
         ],
@@ -80,7 +80,7 @@
       "get": {
         "operationId": "menu_availability",
         "summary": "Check current item availability",
-        "description": "Check current item availability through the MenuRepository port. Production PostgreSQL adapter and frontend consumer are pending.",
+        "description": "Read-only PostgreSQL menu adapter and menu-only WSGI composition implemented; live deployment verification and frontend consumer remain pending.",
         "tags": [
           "menu"
         ],
@@ -2076,6 +2076,53 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "customizations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "priceAdjustment": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "priceAdjustment",
+                "available"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

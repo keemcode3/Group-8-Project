@@ -31,16 +31,20 @@ class RetroBitesApp:
         self,
         authenticator: Authenticator,
         menu_controller: MenuController,
-        cart_controller: CartController,
-        pricing_controller: PricingController,
-        fulfillment_controller: FulfillmentController,
-        checkout_controller: CheckoutController,
-        order_controller: OrderController,
+        cart_controller: CartController | None,
+        pricing_controller: PricingController | None,
+        fulfillment_controller: FulfillmentController | None,
+        checkout_controller: CheckoutController | None,
+        order_controller: OrderController | None,
     ):
         self.authenticator = authenticator
         self.routes = [
             Route("GET", re.compile(r"^/api/menu$"), menu_controller.list),
             Route("GET", re.compile(r"^/api/menu/items/(?P<itemId>[^/]+)/availability$"), menu_controller.availability),
+        ]
+        if cart_controller is None:
+            return
+        self.routes += [
             Route("POST", re.compile(r"^/api/carts$"), cart_controller.create),
             Route("GET", re.compile(r"^/api/carts/(?P<cartId>[^/]+)$"), cart_controller.get),
             Route("POST", re.compile(r"^/api/carts/(?P<cartId>[^/]+)/items$"), cart_controller.add),
