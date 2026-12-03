@@ -37,6 +37,17 @@ the privileges it needs after the team selects a runtime and deployment model.
 This is a proposed application schema aligned to the current proposed contract.
 No application database adapter or production API exists yet.
 
+## Neon verification
+
+The backend developer has confirmed a remote Psycopg connection and retrieval of
+five menu items. That confirms remote connectivity and menu reads, but not
+migration, constraint, checkout, payment, rollback, or concurrency behavior.
+After running `900_test_queries.sql` in an isolated Neon development branch,
+run `901_neon_deployment_verification.sql`. Save its result export without
+credentials. It verifies the deployed table set, constraints, indexes, menu
+customizations, cart ownership, source-cart revisions, payment attempts, and
+order status history.
+
 ## Phase 3 execution order
 
 On a fresh development database, apply `001_create_schema.sql`, then
@@ -48,5 +59,5 @@ strategy.
 
 Neon deployment adds `sql/005_neon_backend_compatibility.sql` after migration
 004. On a fresh isolated Neon branch, execute 001, 002, 003, 004, 005, then
-900 in that exact order. On an existing Phase 3 database, execute 004 and 005
-once before 900.
+900 in that exact order. Run 901 afterward for read-only Neon verification. On
+an existing Phase 3 database, execute 004 and 005 once before 900 and 901.
