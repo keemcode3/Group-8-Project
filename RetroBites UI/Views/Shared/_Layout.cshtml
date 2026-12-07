@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Retro Bites</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="site-header">
+        <nav class="retro-navbar">
+
+            <!-- Retro Bites Logo -->
+            <a class="retro-logo"
+               asp-controller="Home"
+               asp-action="Index">
+                Retro Bites
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="nav-links">
+
+                <a asp-controller="Home"
+                   asp-action="Index">
+                    Home
+                </a>
+
+                <a asp-controller="Menu"
+                   asp-action="Lunch">
+                    Food
+                </a>
+
+                <a asp-controller="Menu"
+                   asp-action="Desserts">
+                    Desserts
+                </a>
+
+                <a asp-controller="Menu"
+                   asp-action="Drinks">
+                    Drinks
+                </a>
+
+                <a asp-controller="Menu"
+                   asp-action="Index">
+                    Full Menu
+                </a>
+
+            </div>
+
+            <!-- Shopping Cart -->
+            <a class="cart-button"
+               asp-controller="Order"
+               asp-action="Index">
+                My Order
+            </a>
+
+        </nav>
+    </header>
+
+    <!-- Main Page Content -->
+    <main class="main-content">
+
+        @RenderBody()
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <div class="checkerboard"></div>
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+                <h2>COME HUNGRY.</h2>
+                <h2>LEAVE HAPPY.</h2>
+
+                <p>American diner classics.</p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Explore</h3>
+
+                <a asp-controller="Home"
+                   asp-action="Index">
+                    Home
+                </a>
+
+                <a asp-controller="Menu"
+                   asp-action="Index">
+                    Our Menu
+                </a>
+
+                <a asp-controller="Order"
+                   asp-action="Index">
+                    My Order
+                </a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>
+                &copy; @DateTime.Now.Year Retro Bites.
+                All rights reserved.
+            </p>
+        </div>
+
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

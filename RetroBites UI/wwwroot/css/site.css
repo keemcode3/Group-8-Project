@@ -1,0 +1,245 @@
+/* ======================================
+   FULL MENU PAGE - HEADING
+   ====================================== */
+
+.full-menu-heading {
+    padding: 65px 25px;
+    text-align: center;
+}
+
+    .full-menu-heading h1 {
+        font-size: clamp(42px, 7vw, 85px);
+        font-weight: 900;
+        letter-spacing: -2px;
+        margin-bottom: 15px;
+    }
+
+    .full-menu-heading p {
+        font-size: 17px;
+    }
+
+
+/* ======================================
+   FULL MENU CONTAINER
+   ====================================== */
+
+.full-menu-section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 50px 40px;
+}
+
+
+/* ======================================
+   MENU SEARCH BAR
+   ====================================== */
+
+.menu-search {
+    max-width: 600px;
+    margin: 0 auto 30px;
+}
+
+    .menu-search label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .menu-search input {
+        width: 100%;
+        padding: 14px 18px;
+        background-color: var(--retro-white);
+        color: var(--retro-blue);
+        border: 2px solid var(--retro-blue);
+        font-size: 16px;
+    }
+
+        .menu-search input:focus {
+            outline: 2px solid var(--retro-blue);
+            outline-offset: 3px;
+        }
+
+
+/* ======================================
+   CATEGORY FILTER BUTTONS
+   ====================================== */
+
+.menu-filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.filter-button {
+    background-color: transparent;
+    color: var(--retro-blue);
+    border: 2px solid var(--retro-blue);
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .filter-button:hover,
+    .filter-button.active {
+        background-color: var(--retro-blue);
+        color: var(--retro-white);
+    }
+
+
+/* ======================================
+   MENU RESULTS
+   ====================================== */
+
+#menuResults {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+
+/* ======================================
+   MENU CARD GRID
+   ====================================== */
+
+.full-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+}
+
+.menu-card {
+    background-color: var(--retro-cream);
+    border: 2px solid var(--retro-blue);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+    .menu-card:hover {
+        transform: translateY(-4px);
+    }
+
+.menu-card-image {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    background-color: var(--retro-light-blue);
+}
+
+.menu-card-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.menu-card-category {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.menu-card-content h2 {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 15px;
+}
+
+.menu-card-description {
+    font-size: 15px;
+    line-height: 1.6;
+    flex: 1;
+}
+
+.menu-card-price {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.menu-card .retro-button {
+    width: 100%;
+    text-align: center;
+}
+
+
+/* ======================================
+   UNAVAILABLE MENU ITEMS
+   ====================================== */
+
+.unavailable-button {
+    background-color: var(--retro-light-blue);
+    color: #8B2525;
+    padding: 14px;
+    text-align: center;
+    font-weight: bold;
+}
+
+
+/* ======================================
+   NO SEARCH RESULTS
+   ====================================== */
+
+#noMenuResults {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+    #noMenuResults h2 {
+        font-weight: 900;
+        margin-bottom: 15px;
+    }
+
+    #noMenuResults p {
+        margin-bottom: 25px;
+    }
+
+    .menu-card[hidden],
+    #noMenuResults[hidden] {
+        display: none;
+    }
+
+
+/* ======================================
+   RESPONSIVE FULL MENU
+   ====================================== */
+
+@media (max-width: 1100px) {
+
+    .full-menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+
+    .full-menu-section {
+        padding: 35px 25px;
+    }
+
+    .full-menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-card-image {
+        height: 250px;
+    }
+
+    .menu-filters {
+        gap: 8px;
+    }
+
+    .filter-button {
+        padding: 10px 15px;
+    }
+}

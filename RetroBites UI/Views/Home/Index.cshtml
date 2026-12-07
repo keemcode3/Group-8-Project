@@ -1,0 +1,189 @@
+﻿@model List<RetroBites.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "Full Menu";
+}
+
+<!-- Menu Heading -->
+
+<section class="full-menu-heading">
+
+    <p class="eyebrow">
+        American Diner Classics
+    </p>
+
+    <h1>THE FULL MENU.</h1>
+
+    <p>
+        Find your favorites. Make them yours.
+    </p>
+
+</section>
+
+<div class="checkerboard"></div>
+
+
+<!-- Full Menu Content -->
+
+<section class="full-menu-section">
+
+    <!-- Search Bar -->
+
+    <div class="menu-search">
+
+        <label for="menuSearch">Search our menu</label>
+
+        <input type="search"
+               id="menuSearch"
+               placeholder="Search for a menu item..." />
+
+    </div>
+
+
+    <!-- Category Filters -->
+
+    <div class="menu-filters">
+
+        <button type="button"
+                class="filter-button active"
+                data-category="All"
+                aria-pressed="true">
+            All Items
+        </button>
+
+        <button type="button"
+                class="filter-button"
+                data-category="Lunch"
+                aria-pressed="false">
+            Lunch
+        </button>
+
+        <button type="button"
+                class="filter-button"
+                data-category="Desserts"
+                aria-pressed="false">
+            Desserts
+        </button>
+
+        <button type="button"
+                class="filter-button"
+                data-category="Drinks"
+                aria-pressed="false">
+            Drinks
+        </button>
+
+    </div>
+
+
+    <!-- Number of Results -->
+
+    <p id="menuResults" aria-live="polite">
+        @Model.Count menu items found
+    </p>
+
+
+    <!-- Menu Cards -->
+
+    <div class="full-menu-grid">
+
+        @foreach (var item in Model)
+        {
+            <article class="menu-card"
+                     data-category="@item.Category"
+                     data-name="@item.Name"
+                     data-description="@item.Description">
+
+                <!-- Menu Item Image -->
+                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                {
+                    <img class="menu-card-image"
+                         src="@item.ImageUrl"
+                         alt="@item.Name"
+                         loading="lazy" />
+                }
+
+                <!-- Menu Item Information -->
+
+                <div class="menu-card-content">
+
+                    <span class="menu-card-category">
+                        @item.Category
+                    </span>
+
+                    <h2>@item.Name</h2>
+
+                    <p class="menu-card-description">
+                        @item.Description
+                    </p>
+
+                    <p class="menu-card-price">
+                        @item.Price.ToString("C")
+                    </p>
+
+                    @if (item.IsAvailable)
+                    {
+                        <a class="retro-button"
+                           asp-controller="Menu"
+                           asp-action="ViewMenuItem"
+                           asp-route-itemId="@item.ItemID">
+
+                            View Item
+
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="unavailable-button">
+                            Currently Unavailable
+                        </span>
+                    }
+
+                </div>
+
+            </article>
+        }
+
+    </div>
+
+
+    <!-- No Results Message -->
+
+    <div id="noMenuResults" hidden>
+
+        <h2>No menu items found.</h2>
+
+        <p>
+            Try searching for another item
+            or selecting a different category.
+        </p>
+
+        <button type="button"
+                id="clearFilters"
+                class="retro-button">
+
+            Clear Filters
+
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- Ordering Section -->
+
+<section class="order-section">
+
+    <h2>Already picked your favorites?</h2>
+
+    <p>Review your items before placing your order.</p>
+
+    <a class="retro-button"
+       asp-controller="Order"
+       asp-action="Index">
+
+        View My Order
+
+    </a>
+
+</section>
