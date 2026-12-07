@@ -4,3 +4,4 @@ __pycache__/
 integration-report.json
 integration-report.md
 test-results.txt
+/.vs
